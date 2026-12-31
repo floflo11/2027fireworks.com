@@ -56,6 +56,12 @@ Click one to go there. Whoever is in the same city shares the same sky, so if yo
 </tr>
 </table>
 
+## Send a firework card
+
+Draw a firework for a friend and send it instead of a text. WhatsApp and iMessage show your drawing lit over the city, and it goes off when they open it.
+
+<img src=".github/media/card.jpg" alt="A card for Mom: a cat drawn in fireworks over Paris" width="640">
+
 ## ✨ Add your city or your firework
 
 This is a group project, so please join in. It doesn't have to be polished. If we add yours, we'll credit you here and on the site.
@@ -95,6 +101,7 @@ Open http://localhost:8787/sydney. To rehearse midnight 20 seconds from now, on 
 - Each city has one host animal. It is a bot, it is always labelled "bot", and it is never counted as a person.
 - Chat goes through a word filter that also blocks links and contact details. Three reports hide someone.
 - Launches are recorded with the name shown beside them, so we can make replay films of the night. Chat text is not recorded, apart from the last 20 messages kept for late arrivals.
+- Firework cards (a drawing, two names, a wish and a picture) are kept for 30 days, then deleted. Anyone with a card's link can open it.
 - Reminders store only the browser's push address, and delete it once it has rung.
 
 ## ✅ Tests

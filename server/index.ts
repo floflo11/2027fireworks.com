@@ -8,8 +8,10 @@ import {hostName,hostLine,welcomeLine,reply} from './host'
 import {DESIGNS} from '../src/community'
 import {showStart,SHOW_MS} from '../src/show'
 import {midnight} from '../src/cities'
+import {cardApi,cardPage,type CardEnv} from './card'
 export {Bell} from './bell'
-interface Env extends BellEnv{REPLAY_KEY?:string;ROOM:DurableObjectNamespace<Room>;LOBBY:DurableObjectNamespace<Lobby>;ASSETS:Fetcher;CHAT:string}
+export {Card} from './card'
+interface Env extends BellEnv,CardEnv{REPLAY_KEY?:string;ROOM:DurableObjectNamespace<Room>;LOBBY:DurableObjectNamespace<Lobby>;ASSETS:Fetcher;CHAT:string}
 interface Who{u:string;ip:string;n:string;tok:number;last:number;mute:boolean;setAt:number;ct:number;cl:number;said:string}
 interface Line{id:string;u:string;n:string;x:string;at:number}
 const CAP=80, SETS=120, PER_IP=40, RAW_IP=80, KEEP=20, WELCOME=1200 // PER_IP: a party, office or phone network can share one address; more than that go to the next sky
@@ -135,9 +137,10 @@ async function replay(q:Request,env:Env){if(!await owner(q,env.REPLAY_KEY))retur
   if(!sky)return Response.json(await env.LOBBY.get(env.LOBBY.idFromName('world')).history(),no)
   if(!/^[a-z]+:\d{1,4}$/.test(sky)||!CITIES.some(c=>c.id===sky.split(':')[0]))return new Response('No such sky',{status:400})
   return Response.json(await env.ROOM.get(env.ROOM.idFromName(sky)).replay(+(u.searchParams.get('from')??0)||0,+(u.searchParams.get('to')??0)||4e13),no)}
-export default{async fetch(q:Request,env:Env){
+export default{async fetch(q:Request,env:Env,ctx:ExecutionContext){
   const path=new URL(q.url).pathname;if(path==='/api/bell')return bellApi(q,env);if(path.startsWith('/remind/'))return calendar(q)
   if(path==='/api/replay')return replay(q,env)
+  if(path==='/api/card')return cardApi(q,env);if(path.startsWith('/c/'))return cardPage(q,env,ctx)
   const m=path.match(/^\/live\/([a-z]+)\/(\d{1,4})$/)
   if(!m)return env.ASSETS.fetch(q)
   if(q.headers.get('Upgrade')!=='websocket')return new Response('Expected a websocket',{status:426})

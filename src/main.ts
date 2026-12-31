@@ -1,19 +1,21 @@
-import {World} from './world'; import {Fireworks} from './fireworks'; import {Net,myId,type Line} from './net'; import {cuteName} from './cute'; import {Sound} from './audio'; import {record} from './clip'
+import {World} from './world'; import {Fireworks} from './fireworks'; import {Net,myId,type Line} from './net'; import {cuteName} from './cute'; import {Sound} from './audio'; import {record} from './clip'; import {opened,wide,tall,send,type CardData} from './card'
 import {CITIES,midnight,guess} from './cities'; import {worldMap} from './map'; import {Music} from './music'; import {bell} from './bell'; import {cues,showStart,inShow,SHOW_MS} from './show'; import {glyph,label,path} from './glyph'; import {snow} from './snow'
 import {COLORS,KINDS,RISE,MAX_POINTS,cleanText,type Kind,type Recipe,type Shot} from './recipe'
 const $=<T extends HTMLElement>(s:string)=>document.querySelector(s) as T, params=new URLSearchParams(location.search)
 const store={get:(k:string)=>{try{return localStorage.getItem(k)}catch{return null}},set:(k:string,v:string)=>{try{localStorage.setItem(k,v)}catch{}}}
-const city=CITIES.find(c=>c.ready&&c.id===location.pathname.slice(1))??guess(-new Date().getTimezoneOffset()/60,Intl.DateTimeFormat().resolvedOptions().timeZone)
-const roomArg=params.has('sky')?Math.min(9999,Math.max(0,parseInt(params.get('sky')!)||0)):+(store.get('sky-room-'+city.id)??NaN)>=0?+store.get('sky-room-'+city.id)!:undefined
-history.replaceState(null,'',`/${city.id}${location.search}`);document.title=`${city.name}, 2027fireworks.com`
-const nameBox=$<HTMLInputElement>('#name');nameBox.value=store.get('sky-name')??'';nameBox.onchange=()=>store.set('sky-name',nameBox.value)
-const cute=cuteName(city.id,myId());nameBox.placeholder=cute
+const card=opened() // set when the page was opened from a friend's card
+const city=CITIES.find(c=>c.ready&&c.id===(card?.city??location.pathname.slice(1)))??guess(-new Date().getTimezoneOffset()/60,Intl.DateTimeFormat().resolvedOptions().timeZone)
+const roomArg=card?card.sky:params.has('sky')?Math.min(9999,Math.max(0,parseInt(params.get('sky')!)||0)):+(store.get('sky-room-'+city.id)??NaN)>=0?+store.get('sky-room-'+city.id)!:undefined
+if(!card)history.replaceState(null,'',`/${city.id}${location.search}`);document.title=`${city.name}, 2027fireworks.com`
+const nameBox=$<HTMLInputElement>('#name');nameBox.value=store.get('sky-name')??'';nameBox.oninput=()=>store.set('sky-name',nameBox.value)
+// Named after the first city they visit, then the same everywhere
+const cute=store.get('sky-cute')||cuteName(city.id,myId());store.set('sky-cute',cute);nameBox.placeholder=cute
 const myName=()=>cleanText(nameBox.value,18)||cute
 const world=new World($<HTMLCanvasElement>('#sky')),sound=new Sound(),music=new Music(sound),net=new Net(city.id,myName,roomArg)
 const base=Date.now();let skew=0;const now=()=>Date.now()+skew,sec=(ms:number)=>(ms-base)/1000
 // ?midnight=20 rehearses midnight 20 seconds from now, on this screen only
 const rehearse=params.get('midnight'),t0=rehearse!==null?base+Math.max(1,+rehearse||20)*1000:midnight(city)
-let noteT=0;const note=(s:string)=>{$('#note').textContent=s;if($<HTMLDialogElement>('#plan').open)$('#tip').textContent=s;$('#note').classList.add('on');clearTimeout(noteT);noteT=window.setTimeout(()=>$('#note').classList.remove('on'),3600)}
+let noteT=0;const note=(s:string)=>{$('#note').textContent=s;if($<HTMLDialogElement>('#plan').open)$('#tip').textContent=s;document.querySelectorAll('#mail[open] .tip').forEach(e=>e.textContent=s);$('#note').classList.add('on');clearTimeout(noteT);noteT=window.setTimeout(()=>$('#note').classList.remove('on'),3600)}
 net.onNote=(s,back)=>{note(s);const b=$<HTMLInputElement>('#msg');if(back&&!b.value)b.value=back}
 
 // ---- the firework on the pad ----
@@ -111,16 +113,44 @@ $('#city').textContent=city.name
 $('#city').onclick=$('#map').onclick=worldMap(list,CITIES.filter(c=>c.ready),city,c=>{const d=midnight(c)-now();return{n:net.live?net.world[c.id]??0:0,when:d>0?`Midnight in ${left(d)}`:'It\'s 2027',open:d<=0}})
 const link=()=>`${location.origin}/${city.id}?sky=${Math.max(0,net.room)}`
 $('#share').onclick=async()=>{const d={title:'2027fireworks.com',text:`Launch a firework with me over ${city.name}.`,url:link()};try{if(navigator.share&&world.small)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);note('Link copied. It opens this same sky.')}}catch(e:any){if(e.name!=='AbortError')note(d.url)}}
-let clipFile:File|null=null
-$('#clip').onclick=async()=>{const b=$<HTMLButtonElement>('#clip')
-  if(clipFile){const f=clipFile;clipFile=null;b.textContent='Save a clip';if(world.small&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:`${city.name}, 2027. ${link()}`});return}catch(e:any){if(e.name==='AbortError')return}}
-    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return}
+// The panel opens on the click: it shows the recording live, then plays the finished clip
+const clipBox=$<HTMLDialogElement>('#reel');let clipStop:(()=>void)|null=null,clipUrl=''
+clipBox.addEventListener('close',()=>{clipStop?.();clipStop=null;$('#film').replaceChildren();if(clipUrl)URL.revokeObjectURL(clipUrl);clipUrl=''})
+$('#clip').onclick=async()=>{if(world.rec)return;
   const r=design(5,72,85);if(!r)return;sound.wake();const n=myName();const spots:[number,number,number,Recipe|null][]=[[0,5,72,r],[1500,-38,48,{...r,k:'willow',a:2}],[2300,42,55,{...r,k:'peony',a:B,b:A}],[3400,4,80,{...r,z:100}],[4300,-34,66,{...r,k:'palm'}],[4600,40,70,{...r,k:'ring'}]]
   for(const [d,x,h,q] of spots)setTimeout(()=>world.fw.fire({...q!,x,h,s:Math.random()*1e9|0},sec(now()+RISE),sec(now())),d)
-  try{clipFile=await record(world,sound,city.name,now()>=t0?`${city.hello}${n?`, from ${n}`:''}`:n?`${n}'s firework for 2027`:'Counting down to 2027');b.textContent=world.small?'Share your clip':'Download your clip';note('Your clip is ready.')}catch(e:any){note(e.message)}}
+  let gone=false;const stop=new Promise<void>(r=>clipStop=()=>{gone=true;r()}),keep=$<HTMLButtonElement>('#keep'),head=$('#reel h2');head.textContent='Recording your clip';keep.disabled=true;keep.textContent='8 seconds';clipBox.showModal()
+  const t1=performance.now(),tick=setInterval(()=>{const n=Math.ceil(8-(performance.now()-t1)/1000);keep.textContent=n>0?`${n} second${n>1?'s':''}`:'Almost done'},200)
+  try{const f=await record(world,sound,city.name,now()>=t0?`${city.hello}${n?`, from ${n}`:''}`:n?`${n}'s firework for 2027`:'Counting down to 2027',stop,c=>$('#film').replaceChildren(c));if(gone)return
+    clipUrl=URL.createObjectURL(f);const v=document.createElement('video');v.src=clipUrl;v.loop=v.playsInline=v.controls=true;v.setAttribute('aria-label','Your clip');$('#film').replaceChildren(v);v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})
+    const share=world.small&&!!navigator.canShare?.({files:[f]});head.textContent='Your clip is ready';keep.disabled=false;keep.textContent=share?'Save or share':'Save clip'
+    keep.onclick=async()=>{if(share){try{await navigator.share({files:[f],text:`${city.name}, 2027. ${link()}`});return}catch(e:any){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=clipUrl;a.download=f.name;a.click();keep.textContent='Saved'}
+  }catch(e:any){if(!gone){clipBox.close();note(e.message)}}finally{clearInterval(tick)}}
 net.onState=()=>{const here=Math.max(net.count,net.world[city.id]??0),all=Math.max(here,Object.values(net.world).reduce((a,b)=>a+b,0)),m=net.sets.size
   $('#state').className=net.live?'live':'';$('#state').innerHTML=net.live?`<b>${here.toLocaleString()}</b> watching now${all>here?`, <b>${all.toLocaleString()}</b> worldwide`:''}${m?`<br>${m} ${m>1?'sets':'set'} ready for midnight`:''}`:'Reconnecting. You can still launch.'}
 $('#state').textContent='Joining the sky'
+
+// ---- cards: a firework for one friend ----
+const mail=$<HTMLDialogElement>('#mail'),write=$<HTMLFormElement>('#write'),ready=$('#ready'),to=$<HTMLInputElement>('#to'),from=$<HTMLInputElement>('#from'),make=$<HTMLButtonElement>('#make');let faceUrl=''
+const compose=(name='')=>{write.hidden=false;ready.hidden=true;document.querySelectorAll('#mail .tip').forEach(e=>e.textContent='');$('#mail .mix').append($('#pad'),$('#tools'));if(kind==='peony')choose('draw');if(name)to.value=name;from.value=myName();mail.showModal()}
+$('#post').onclick=()=>compose();$('#again').onclick=()=>{write.hidden=false;ready.hidden=true}
+mail.addEventListener('close',()=>{$('#bench').prepend($('#pad'),$('#tools'))})
+const save=(b:Blob,name:string)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+write.onsubmit=async e=>{e.preventDefault();$('#write .tip').textContent='';if(world.rec||make.disabled)return;const r=design(0,58,92);if(!r)return
+  const d:CardData={city:city.id,sky:Math.max(0,net.room),r,to:cleanText(to.value,18),from:cleanText(from.value,18)||cute,x:cleanText($<HTMLTextAreaElement>('#wish').value,140)}
+  make.disabled=true;make.textContent='Making it';await new Promise(r=>setTimeout(r,60))
+  try{const face=await wide(world,d,city.name),url=await send(d,face),poster=await tall(world,d,city.name,url)
+    if(faceUrl)URL.revokeObjectURL(faceUrl);$<HTMLImageElement>('#face').src=faceUrl=URL.createObjectURL(face);write.hidden=true;ready.hidden=false
+    const share=world.small&&!!navigator.share,file=new File([poster],'happy-new-year-2027.jpg',{type:'image/jpeg'}),files=share&&!!navigator.canShare?.({files:[file]})
+    $('#mailit').textContent=share?'Send the card':'Copy the link';$('#pic').textContent=files?'Send the picture':'Save the picture'
+    $('#mailit').onclick=async()=>{try{if(share)await navigator.share({url});else{await navigator.clipboard.writeText(url);note('Link copied. Paste it to your friend.')}}catch(e:any){if(e.name!=='AbortError')note(url)}}
+    $('#pic').onclick=async()=>{if(files)try{await navigator.share({files:[file]});return}catch(e:any){if(e.name==='AbortError')return}save(poster,file.name);note('Picture saved.')}
+  }catch(e:any){note(e instanceof TypeError?'You\'re offline. Try again in a moment.':e.message)}finally{make.disabled=false;make.textContent='Make the card'}}
+/** Opening a card: the tap also wakes the sound. The friend's firework goes off under their name, then once more for everyone in this sky. */
+function gift(c:CardData){const g=$<HTMLDialogElement>('#gift'),name=c.from||'A friend';$('#gift h2').textContent=`Happy New Year${c.to?`, ${c.to}`:''}!`;$('#words').textContent=c.x;$('#who').textContent=`${name} made you a firework over ${city.name}.`;g.showModal()
+  let lit=false;$('#light').onclick=()=>g.close();g.addEventListener('close',()=>{if(lit)return;lit=true;sound.wake();const fire=(r:Recipe,theirs=false)=>{r={...r,h:46,s:Math.random()*1e9|0};if(theirs)pinName(r,name,'',RISE);if(theirs||!net.go(r))world.fw.fire(r,sec(now()+RISE),sec(now()))}
+    fire(c.r,true);const side:[number,number,number,Kind][]=[[1500,-52,38,'willow'],[2100,52,44,'peony'],[3000,-20,80,'palm'],[3700,30,82,'peony']];for(const [d,x,h,k] of side)setTimeout(()=>world.fw.fire({k,a:d%2000>999?c.r.a:c.r.b,b:c.r.b,x,h,z:55,s:Math.random()*1e9|0},sec(now()+RISE),sec(now())),d);setTimeout(()=>fire(c.r),5200)
+    setTimeout(()=>{const b=$('#reply');b.textContent=c.from?`Send ${c.from} one back`:'Send one back';b.hidden=false;b.onclick=()=>{b.hidden=true;compose(c.from)}},6500)})}
 
 // ---- the next midnight somewhere else ----
 const next=$('#next');let nextId='',nextText=''
@@ -142,5 +172,5 @@ function frame(){requestAnimationFrame(frame);skew+=(net.offset-skew)*(Math.abs(
     document.body.classList.toggle('quiet',t>s-11e3&&t<s+9e3);document.body.classList.toggle('soon',d>0&&d<600e3&&t<t0);music.tick((t0-t)/1000,t>s-12e3&&t<s+SHOW_MS);around(t)}
   flakes?.tick(sec(t));world.render(sec(t))}
 choose('peony');swatch();document.fonts.load('40px Federo').then(()=>paint())
-world.load(city).then(()=>requestAnimationFrame(frame)).catch(e=>{console.error(e);note('The city didn\'t load. Check your connection and refresh.')})
+world.load(city).then(()=>{requestAnimationFrame(frame);if(card)gift(card)}).catch(e=>{console.error(e);note('The city didn\'t load. Check your connection and refresh.')})
 if(params.has('dev'))(window as any).sky={world,net,launch,choose,sound}

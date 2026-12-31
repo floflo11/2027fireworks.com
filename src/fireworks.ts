@@ -117,7 +117,7 @@ export class Fireworks{
       else{hoop(85,S*1.16,x+.9,y,A,B);hoop(85,S*1.02,x-.75,y+.5,B,A);ball(50,S*.32,2.3,2.4,white,gold,.018,.15,.2,2.7)}}
     else if(r.k==='crackle'){ball(150,S*.95,2.4,2.5,A,B,.018,.2,.4,.4);for(let i=0;i<170*q;i++){const d=dir(),m=S*(.3+Math.sqrt(g())*.75),o=new THREE.Vector3(p.x+d[0]*m,p.y+d[1]*m-.12,p.z+d[2]*m),e=dir();this.put(o,at+.8+g()*g()*1.9,e[0]*.7,e[1]*.7,e[2]*.7,5,white,.16+g()*.3,gold,.026+g()*.014,.2,.07,2.9,g())}}
     else if(r.k==='heart'){const pts=[];for(let i=0;i<150*q;i++){const a=i/(150*q)*6.2832;pts.push([Math.sin(a)**3,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16])}flat(pts,S*.95,3.8,2,.027)}
-    else if(r.k==='draw')flat(resample(r.p!,150*q|0),R*1.15,4,2,.022)
+    else if(r.k==='draw')flat([...resample(r.p!,150*q|0),...dots(r.p!)],R*1.15,4,2,.022)
     // the show's own countdown digits leave before the next one arrives
     else if(r.k==='word'){const w=wordPoints(r.w!,Math.min(1100,190*[...r.w!].length+60)*(big<1?.8:1)*part|0);flat(w,(.9+r.z*.008)*(.5+.16*Math.min(7,[...r.w!].length)),tick?1.12:r.s===1?4.4:4,1,r.s===1?.02:.0175)}
     const lettering=r.k==='word'||r.k==='draw'||r.k==='heart',sg=rand(r.s+11)
@@ -131,6 +131,8 @@ export class Fireworks{
     this.mat.uniforms.uT.value=this.hazeMat.uniforms.uT.value=now
     if(this.hi>=0){this.buf.clearUpdateRanges();this.buf.addUpdateRange(this.lo*STRIDE,(this.hi-this.lo+1)*STRIDE);this.buf.needsUpdate=true;this.lo=1e9;this.hi=-1}
     this.pending=this.pending.filter(b=>b.at>now||(now-b.at<.5&&(this.heat+=b.kind==='willow'?1.3:b.kind==='peony'?1:.5,this.onBurst(b)),false))}}
+/** Taps and tiny marks, like the eyes on a face, are too short to win any stars by length, so each gets its own. */
+export const dots=(st:number[][])=>st.flatMap(s=>{const x=s[s.length-2],y=s[s.length-1];return Math.hypot(x-s[0],y-s[1])<9&&s.length<9?[[s[0]/100,s[1]/100],[x/100+.012,y/100+.012],[s[0]/100-.012,s[1]/100+.012]]:[]})
 export function resample(st:number[][],n:number){const segs:number[][]=[];let L=0
   for(const s of st)for(let i=0;i+3<s.length;i+=2){const l=Math.hypot(s[i+2]-s[i],s[i+3]-s[i+1]);if(l){segs.push([s[i],s[i+1],s[i+2],s[i+3],l]);L+=l}}
   const o:number[][]=[];let acc=0,j=0;for(let i=0;i<n&&segs.length;i++){const d=(i+.5)/n*L;while(j<segs.length-1&&acc+segs[j][4]<d)acc+=segs[j++][4];const s=segs[j],f=(d-acc)/s[4];o.push([(s[0]+(s[2]-s[0])*f)/100,(s[1]+(s[3]-s[1])*f)/100])}return o}

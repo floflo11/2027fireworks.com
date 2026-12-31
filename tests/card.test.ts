@@ -1,0 +1,5 @@
+import {expect,it} from 'vitest'; import {cardPicture,parseCard} from '../server/cardcheck'
+const r={k:'draw',a:1,b:2,x:0,h:58,z:92,s:5,p:[[0,0,10,10]]},ok={city:'tokyo',sky:0,r,to:'Mei',from:'Iris',x:'新年快乐, 想你'}
+it('keeps a good card and drops anything extra',()=>{expect(parseCard({...ok,evil:1})).toEqual(ok);expect(parseCard({...ok,sky:-4,to:'',x:''})).toMatchObject({sky:0,to:'',x:''})})
+it('refuses bad cities, fireworks, links and slurs',()=>{for(const v of [null,{},{...ok,city:'atlantis'},{...ok,r:{k:'draw'}},{...ok,x:'visit www.spam.com'},{...ok,to:'fuck'},{...ok,r:{...r,k:'word',w:'hitler'}}])expect(typeof parseCard(v)).toBe('string')})
+it('only takes a 1200 by 630 JPEG',()=>{const j=(w:number,h:number)=>{const b=new Uint8Array(400);b.set([255,216,255,192,0,11,8,h>>8,h&255,w>>8,w&255]);b.set([255,217],398);return b};expect(cardPicture(j(1200,630))).toBe(true);expect(cardPicture(j(1200,900))).toBe(false);expect(cardPicture(new TextEncoder().encode('<script>'.repeat(60)))).toBe(false)})
