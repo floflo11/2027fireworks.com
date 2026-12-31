@@ -71,6 +71,10 @@ npm test && npm run dev
 
 Open http://localhost:8787/lisbon and `?midnight=20`, on a phone-sized window too. Then open a pull request with both preview pictures.
 
+## What happens next
+
+An automatic review by Claude reads your pull request, usually within a couple of hours, and either approves it or says exactly what to change. It can make mistakes, so just reply if something looks wrong. Iris adds approved work to the site.
+
 ## What we can't accept
 
 - Models, textures or scans taken from somewhere else, unless their licence allows it and you name the source.
