@@ -9,3 +9,6 @@ raw
 .state
 .DS_Store
 docs/superpowers
+.replay-key
+replays
+media

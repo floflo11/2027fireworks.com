@@ -3,12 +3,13 @@ import {parseRecipe,parseShots,cleanText,RISE,type MidnightSet} from '../src/rec
 import {CITIES} from '../src/cities'
 import {rude,chatProblem} from './words'
 import {bellApi,calendar,type BellEnv} from './bell'
+import {Recorder,owner,type Peak} from './record'
 import {hostName,hostLine,welcomeLine,reply} from './host'
 import {DESIGNS} from '../src/community'
 import {showStart,SHOW_MS} from '../src/show'
 import {midnight} from '../src/cities'
 export {Bell} from './bell'
-interface Env extends BellEnv{ROOM:DurableObjectNamespace<Room>;LOBBY:DurableObjectNamespace<Lobby>;ASSETS:Fetcher;CHAT:string}
+interface Env extends BellEnv{REPLAY_KEY?:string;ROOM:DurableObjectNamespace<Room>;LOBBY:DurableObjectNamespace<Lobby>;ASSETS:Fetcher;CHAT:string}
 interface Who{u:string;ip:string;n:string;tok:number;last:number;mute:boolean;setAt:number;ct:number;cl:number;said:string}
 interface Line{id:string;u:string;n:string;x:string;at:number}
 const CAP=80, SETS=120, PER_IP=40, RAW_IP=80, KEEP=20, WELCOME=1200 // PER_IP: a party, office or phone network can share one address; more than that go to the next sky
@@ -18,7 +19,17 @@ export class Lobby extends DurableObject<Env>{
   async report(key:string,c:number):Promise<Record<string,number>>{
     const now=Date.now();if(c)this.rooms.set(key,{c,at:now});else this.rooms.delete(key)
     const o:Record<string,number>={};for(const [k,v] of this.rooms){if(now-v.at>50e3){this.rooms.delete(k);continue}const id=k.split(':')[0];o[id]=(o[id]??0)+v.c}
-    return o}
+    await this.keep(key,o,now);return o}
+  private seen=new Set<string>();private top:Record<string,number>={};private minute=0;private peaks?:Record<string,Peak>
+  /** For replays: which skies existed, everyone's head count minute by minute, and each city's peak. */
+  private async keep(key:string,o:Record<string,number>,now:number){try{
+    if(!this.seen.has(key)){this.seen.add(key);await this.ctx.storage.put('sky:'+key,now)}
+    const m=Math.floor(now/6e4);if(m!==this.minute){if(this.minute&&Object.keys(this.top).length)await this.ctx.storage.put('min:'+this.minute,this.top);this.minute=m;this.top={}}
+    for(const k in o)this.top[k]=Math.max(this.top[k]??0,o[k])
+    this.peaks??=await this.ctx.storage.get<Record<string,Peak>>('peaks')??{};let beat=false;const all={...o,world:Object.values(o).reduce((a,b)=>a+b,0)} as Record<string,number>
+    for(const k in all)if(all[k]>(this.peaks[k]?.c??0)){this.peaks[k]={at:now,c:all[k]};beat=true}
+    if(beat)await this.ctx.storage.put('peaks',this.peaks)}catch(e){console.error('keep',e)}}
+  async history(){const s=this.ctx.storage,min=await s.list<Record<string,number>>({prefix:'min:'});return{peaks:await s.get('peaks')??{},skies:[...(await s.list({prefix:'sky:'})).keys()].map(k=>k.slice(4)),minutes:[...min].map(([k,v])=>({t:+k.slice(4)*6e4,...v}))}}
   /** Someone was turned away from a full sky: seat them in the busiest one with space, or open the next. */
   async seat(from:string):Promise<number>{
     const now=Date.now(),city=from.split(':')[0]+':';this.rooms.set(from,{c:CAP,at:now})
@@ -27,6 +38,8 @@ export class Lobby extends DurableObject<Env>{
     this.rooms.set(best,{c:most+1,at:now});return +best.split(':')[1]}}
 export class Room extends DurableObject<Env>{
   constructor(ctx:DurableObjectState,env:Env){super(ctx,env);ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p','q'))}
+  private rec=new Recorder(this.ctx.storage,()=>this.people().length)
+  async replay(from:number,to:number){return{...await this.rec.read(from,to),sets:[...(await this.ctx.storage.list<MidnightSet>({prefix:'set:'})).values()]}}
   private city=''
   private lobby(){return this.env.LOBBY.get(this.env.LOBBY.idFromName('world'))}
   private people(){return this.ctx.getWebSockets().filter(w=>w.readyState===1&&w.deserializeAttachment())}
@@ -44,7 +57,7 @@ export class Room extends DurableObject<Env>{
   /** Tell the lobby how many are here, and pass the totals for every city back to this room. */
   async alarm(){const c=this.people().length,key=await this.ctx.storage.get<string>('key');if(!key)return
     try{this.all({t:'world',c:await this.lobby().report(key,c)})}catch(e){console.error('lobby',e)}
-    if(c){try{await this.host(c)}catch(e){console.error('host',e)}await this.soon(20e3)}}
+    if(c){await this.rec.crowd(c).catch(e=>console.error('crowd',e));try{await this.host(c)}catch(e){console.error('host',e)}await this.soon(20e3)}}
   /** The host bot. Its lines carry bot:1 so the page can label them, and they are never stored. */
   private bot(x:string){this.all({t:'say',id:crypto.randomUUID().slice(0,8),u:'host',n:hostName(this.city),x,at:Date.now(),bot:1})}
   private here(){return CITIES.find(c=>c.id===this.city)}
@@ -56,7 +69,7 @@ export class Room extends DurableObject<Env>{
   private replied=0;private answered=0
   private showing(c:{id:string}&Parameters<typeof midnight>[0],now:number){const s=showStart(now,midnight(c));return now>s-60e3&&now<s+SHOW_MS}
   private design(n:string,u:string,wait:number,x:number){const d=DESIGNS[Math.random()*DESIGNS.length|0],i=(n:number)=>Math.round((Math.random()*2-1)*n)
-    this.all({t:'go',r:{k:'draw',a:d.a,b:d.b,x:x+i(12),h:62+i(14),z:70,s:Math.random()*1e9|0,p:d.p},n,u,at:Date.now()+RISE+wait})}
+    const o={t:'go',r:{k:'draw' as const,a:d.a,b:d.b,x:x+i(12),h:62+i(14),z:70,s:Math.random()*1e9|0,p:d.p},n,u,at:Date.now()+RISE+wait};this.all(o);this.rec.shot(o)}
   /** In a small crowd the host answers a launch with one of its own now and then, so nobody plays alone. */
   private async answer(x:number){await this.where();const c=this.here(),now=Date.now();if(!c||now-this.answered<15e3||this.people().length>12||this.showing(c,now))return
     this.answered=now;this.design(hostName(c.id)+' (bot)','host',2300,x>0?-40:40)}
@@ -84,7 +97,7 @@ export class Room extends DurableObject<Env>{
       w.tok--;if(m.n!==undefined)w.n=this.name(m.n);ws.serializeAttachment(w)
       const r=parseRecipe(m.r);if(!r)return
       if(r.w&&rude(r.w))return ws.send('{"t":"no","why":"That word can\'t go in the sky. Try another."}')
-      const o={t:'go',r,n:w.n,u:w.u,at:now+RISE+350};if(w.mute)return ws.send(JSON.stringify(o));this.all(o);return this.answer(r.x)}
+      const o={t:'go',r,n:w.n,u:w.u,at:now+RISE+350};if(w.mute)return ws.send(JSON.stringify(o));this.all(o);this.rec.shot(o);return this.answer(r.x)}
     if(m.t==='say'&&this.env.CHAT==='on'){await this.where();
       const x=cleanText(m.x,120);if(!x)return
       w.ct=Math.min(3,w.ct+(now-w.cl)/2500);w.cl=now
@@ -94,7 +107,7 @@ export class Room extends DurableObject<Env>{
       if(x.toLowerCase()===w.said)return no('You just said that.')
       w.said=x.toLowerCase();if(m.n!==undefined)w.n=this.name(m.n);ws.serializeAttachment(w)
       const l:Line={id:crypto.randomUUID().slice(0,8),u:w.u,n:w.n,x,at:now};if(w.mute)return ws.send(JSON.stringify({t:'say',...l}))
-      this.all({t:'say',...l});const c=this.here(),a=c&&now-this.replied>6e3?reply(c,x,now/1000):null;if(a){this.replied=now;setTimeout(()=>this.bot(a),1400)}
+      this.all({t:'say',...l});this.rec.said();const c=this.here(),a=c&&now-this.replied>6e3?reply(c,x,now/1000):null;if(a){this.replied=now;setTimeout(()=>this.bot(a),1400)}
       return this.ctx.storage.put('chat',[...(await this.ctx.storage.get<Line[]>('chat')??[]),l].slice(-KEEP))}
     if(m.t==='set'){
       const shots=parseShots(m.shots);if(!shots||now-w.setAt<3000)return
@@ -116,8 +129,15 @@ export class Room extends DurableObject<Env>{
   private name(v:unknown){const n=cleanText(v,18);return !n||rude(n)?'':n}
   async webSocketClose(ws:WebSocket){const had=ws.deserializeAttachment();ws.serializeAttachment(null);try{ws.close(1000,'bye')}catch{};if(had){this.all({t:'n',c:this.people().length},ws);await this.soon(1500)}}
   async webSocketError(ws:WebSocket){return this.webSocketClose(ws)}}
+/** The owner's download for making replay videos: tools/replay.mjs */
+async function replay(q:Request,env:Env){if(!await owner(q,env.REPLAY_KEY))return new Response('Not found',{status:404})
+  const u=new URL(q.url),sky=u.searchParams.get('sky'),no={headers:{'Cache-Control':'no-store'}}
+  if(!sky)return Response.json(await env.LOBBY.get(env.LOBBY.idFromName('world')).history(),no)
+  if(!/^[a-z]+:\d{1,4}$/.test(sky)||!CITIES.some(c=>c.id===sky.split(':')[0]))return new Response('No such sky',{status:400})
+  return Response.json(await env.ROOM.get(env.ROOM.idFromName(sky)).replay(+(u.searchParams.get('from')??0)||0,+(u.searchParams.get('to')??0)||4e13),no)}
 export default{async fetch(q:Request,env:Env){
   const path=new URL(q.url).pathname;if(path==='/api/bell')return bellApi(q,env);if(path.startsWith('/remind/'))return calendar(q)
+  if(path==='/api/replay')return replay(q,env)
   const m=path.match(/^\/live\/([a-z]+)\/(\d{1,4})$/)
   if(!m)return env.ASSETS.fetch(q)
   if(q.headers.get('Upgrade')!=='websocket')return new Response('Expected a websocket',{status:426})

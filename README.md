@@ -1,20 +1,76 @@
-# 2027fireworks.com
+<div align="center">
 
-Miniature cities, one shared sky each, and a countdown to midnight on New Year's Eve. Everyone looking at a city sees the same fireworks at the same moment, and anyone can launch their own.
+# 🎆 2027fireworks.com
 
-**Watch it live: [2027fireworks.com](https://2027fireworks.com)**
+**New Year's Eve, under one shared sky.**<br>
+Pick a city. Draw a firework. Launch it, and everyone there sees it at the same moment.
 
-![Tokyo at night in miniature](previews/tokyo_wide.jpg)
+<a href="https://2027fireworks.com"><img src=".github/media/film.gif" width="400" alt="Fireworks over miniature Tokyo, Paris, New York, Cairo and Sydney, then a hand-drawn cat bursts over Hong Kong, and 2027 lights up above a snowy Great Wall"></a>
 
-## Add your city or your firework
+[![Watch it live](https://img.shields.io/badge/Watch_it_live-2027fireworks.com-e0a548?style=for-the-badge)](https://2027fireworks.com)
+[![Add your city](https://img.shields.io/badge/Add_your_city-read_the_guide-e0708e?style=for-the-badge)](CONTRIBUTING.md#add-a-city)
 
-Your city isn't here yet? Build it, and the page will say **City by @you**.
+Free, in your browser, no sign-up. 21 cities so far, and **yours could be next**.
 
-- **A firework** takes about five minutes and no code: [draw it](https://2027fireworks.com/?design) and paste it into [this form](../../issues/new?template=firework.yml).
-- **A city** is one Blender script and three short lines of data: [the guide](CONTRIBUTING.md#add-a-city).
-- **No time to build?** [Ask for a city](../../issues/new?template=city.yml) and someone else may pick it up.
+</div>
 
-## Run it on your computer
+## 🏙️ The cities
+
+Tap one to step under its sky. When midnight reaches it, the countdown and the show begin.
+
+<table>
+<tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/auckland"><img src="previews/gallery/auckland.jpg" alt="Auckland in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/auckland">Auckland</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/sydney"><img src="previews/gallery/sydney.jpg" alt="Sydney in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/sydney">Sydney</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/tokyo"><img src="previews/gallery/tokyo.jpg" alt="Tokyo in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/tokyo">Tokyo</a></b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/seoul"><img src="previews/gallery/seoul.jpg" alt="Seoul in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/seoul">Seoul</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/shanghai"><img src="previews/gallery/shanghai.jpg" alt="Shanghai in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/shanghai">Shanghai</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/beijing"><img src="previews/gallery/beijing.jpg" alt="Beijing in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/beijing">Beijing</a></b><br>by <a href="https://github.com/floflo11">@floflo11</a></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/hongkong"><img src="previews/gallery/hongkong.jpg" alt="Hong Kong in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/hongkong">Hong Kong</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/taipei"><img src="previews/gallery/taipei.jpg" alt="Taipei in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/taipei">Taipei</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/singapore"><img src="previews/gallery/singapore.jpg" alt="Singapore in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/singapore">Singapore</a></b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/mumbai"><img src="previews/gallery/mumbai.jpg" alt="Mumbai in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/mumbai">Mumbai</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/dubai"><img src="previews/gallery/dubai.jpg" alt="Dubai in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/dubai">Dubai</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/istanbul"><img src="previews/gallery/istanbul.jpg" alt="Istanbul in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/istanbul">Istanbul</a></b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/cairo"><img src="previews/gallery/cairo.jpg" alt="Cairo in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/cairo">Cairo</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/paris"><img src="previews/gallery/paris.jpg" alt="Paris in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/paris">Paris</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/rome"><img src="previews/gallery/rome.jpg" alt="Rome in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/rome">Rome</a></b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/london"><img src="previews/gallery/london.jpg" alt="London in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/london">London</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/rio"><img src="previews/gallery/rio.jpg" alt="Rio de Janeiro in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/rio">Rio de Janeiro</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/newyork"><img src="previews/gallery/newyork.jpg" alt="New York in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/newyork">New York</a></b></td>
+</tr>
+<tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/toronto"><img src="previews/gallery/toronto.jpg" alt="Toronto in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/toronto">Toronto</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/chicago"><img src="previews/gallery/chicago.jpg" alt="Chicago in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/chicago">Chicago</a></b></td>
+<td align="center" width="33%"><a href="https://2027fireworks.com/sanfrancisco"><img src="previews/gallery/sanfrancisco.jpg" alt="San Francisco in miniature under fireworks"></a><br><b><a href="https://2027fireworks.com/sanfrancisco">San Francisco</a></b></td>
+</tr>
+</table>
+
+## ✨ Add your city or your firework
+
+If yours is accepted, your name goes on it, here and on the site: **City by @you**.
+
+| | What you need | How |
+|---|---|---|
+| 🎇 **A firework** | Five minutes, no code | [Draw it on the site](https://2027fireworks.com/?design), press **Copy design**, and paste it into [this form](../../issues/new?template=firework.yml). Accepted designs greet new arrivals. |
+| 🏛️ **A city** | Blender and some Python | Start from [the template](blender/template.py) and follow [the guide](CONTRIBUTING.md#add-a-city). |
+| 💡 **An idea** | One sentence | [Ask for a city](../../issues/new?template=city.yml), and someone else may build it. |
+
+**Still missing. Is one of these yours?**
+
+[🇹🇭 Bangkok](../../issues/new?template=city.yml&title=City%3A+Bangkok) &nbsp; [🇳🇬 Lagos](../../issues/new?template=city.yml&title=City%3A+Lagos) &nbsp; [🇲🇽 Mexico City](../../issues/new?template=city.yml&title=City%3A+Mexico+City) &nbsp; [🇩🇪 Berlin](../../issues/new?template=city.yml&title=City%3A+Berlin) &nbsp; [🇪🇸 Barcelona](../../issues/new?template=city.yml&title=City%3A+Barcelona) &nbsp; [🇬🇷 Athens](../../issues/new?template=city.yml&title=City%3A+Athens) &nbsp; [🇿🇦 Cape Town](../../issues/new?template=city.yml&title=City%3A+Cape+Town) &nbsp; [🇰🇪 Nairobi](../../issues/new?template=city.yml&title=City%3A+Nairobi) &nbsp; [🇮🇩 Jakarta](../../issues/new?template=city.yml&title=City%3A+Jakarta) &nbsp; [🇵🇭 Manila](../../issues/new?template=city.yml&title=City%3A+Manila) &nbsp; [🇦🇷 Buenos Aires](../../issues/new?template=city.yml&title=City%3A+Buenos+Aires) &nbsp; [🌺 Honolulu](../../issues/new?template=city.yml&title=City%3A+Honolulu)
+
+## 💻 Run it on your computer
 
 You need Node 22 or later. Blender is only needed to build cities.
 
@@ -25,7 +81,7 @@ npm run dev
 
 Open http://localhost:8787/sydney. To rehearse midnight 20 seconds from now, on your screen only: http://localhost:8787/sydney?midnight=20
 
-## How it works
+## 🔧 How it works
 
 | Part | Where |
 |---|---|
@@ -38,16 +94,17 @@ Open http://localhost:8787/sydney. To rehearse midnight 20 seconds from now, on 
 - A firework travels as a tiny recipe (shape, colours, place, seed), so every screen draws the same burst at the same time.
 - Each city has one host animal. It is a bot, it is always labelled "bot", and it is never counted as a person.
 - Chat goes through a word filter that also blocks links and contact details. Three reports hide someone.
+- Launches are recorded with the name shown beside them, so we can make replay films of the night. Chat text is not recorded, apart from the last 20 messages kept for late arrivals.
 - Reminders store only the browser's push address, and delete it once it has rung.
 
-## Tests
+## ✅ Tests
 
 `npm test` runs the unit tests. With the site running, `node tests/live.mjs` checks a real shared sky. On a slow computer: `SLOW=5 node tests/live.mjs`.
 
-## Host your own copy
+## 🚀 Host your own copy
 
 Change `routes` in `wrangler.jsonc` to your own domain, or remove it, then run `npx wrangler login` and `npm run deploy`. For notifications, add a secret called `VAPID_KEY` holding a P-256 private key as JSON (JWK).
 
-## Licence
+## 📄 Licence
 
 [MIT](LICENSE). Contributions are accepted under the same licence.
