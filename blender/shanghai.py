@@ -1,8 +1,9 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
-U=begin(830)
-pud=ground([(-150,-215),(-20,-290),(130,-270),(280,-200),(420,-190),(560,-60),(540,260),(330,430),(60,500),(-90,380),(-130,200),(-185,30),(-195,-120)])
-bund=ground([(-300,-330),(-255,-220),(-290,-60),(-290,100),(-245,260),(-240,420),(-330,440),(-540,200),(-540,-150),(-420,-330)])
+from detail_east import *
+U=begin(830); accents('#7fd4ff','#ffd9a0','#ff8fc4','#b58cff','#ffe2a8')
+pud=ground([(-150,-215),(-20,-290),(130,-270),(280,-200),(420,-190),(560,-60),(540,260),(330,430),(60,500),(-90,380),(-130,200),(-185,30),(-195,-120)],top='#4a4a4c')
+bund=ground([(-300,-330),(-255,-220),(-290,-60),(-290,100),(-245,260),(-240,420),(-330,440),(-540,200),(-540,-150),(-420,-330)],top='#4e4a44'); quay(pud); quay(bund,'#ffc060',.8); skylight(.54)
 PINK=lin('#e0708e'); GREY=lin('#a7a3ad')
 # ---------- Oriental Pearl, 468 m ----------
 X,Y=T(-35,-165); M=xf(X,Y,4)
@@ -67,9 +68,52 @@ for i,(x,y) in enumerate(x0):
     elif i in (1,8): lathe([(12,h+2),(12,h+11),(10.5,h+18),(6,h+24),(.01,h+27)],lin('#c9ae78'),n=18,M=B); dot((0,0,h+29),1.2,'#ffe2a8',B)
     lamp('SPOT',B@Vector((0,-62,3)),B@Vector((0,0,h*.7)),9e5,'#ffc068',5,95)
     for k in range(-3,4): dot((k*9.5,-d/2-1.5,h+2),.8,'#ffcf80',B)
+for i in range(26):      # the Bund promenade: a double row of lamps and a crowd
+    y=-318+i*21.5; xs=[-262-9*math.sin((y+320)/170)]
+    for dx in (0,-14):
+        a=xs[0]+dx-4
+        if inside(bund,a*U,y*U): dot((a*U,y*U,4+7*U),1.15,'#ffd08a'); beam((a*U,y*U,4),(a*U,y*U,4+7*U),.5*U,lin('#4a4038'))
+# ---------- Yu Garden: upturned roofs drawn in gold light ----------
+YG=xf(*T(-352,-288),4,math.radians(18),U*.95); rd=lin('#a03a28'); hall_=[(0,0,44,24,2),(-36,6,20,18,1),(36,4,20,18,1)]
+for x,y,w,d,n in hall_:
+    z=3; box(x,y,0,w*1.2,d*1.25,3,lin('#c8bda6'),YG)
+    for k in range(n+1):
+        R=YG@Matrix.Translation((x,y,0)); box(0,0,z,w*.8,d*.75,8,rd,R); windows(0,0,z-1,w*.8,d*.75,9,R,2,fh=7,cw=4,cool=0,fill=(.7,.75)); roof(R,w,d,z+7,7,1.3,'#4a4f58',.6)
+        for v in (-1,1):
+            for i in range(9): e_=i/8-.5; dot((e_*w*1.24,v*d*.62,z+8+10*e_*e_),.6,'#ffc445',R)
+        z+=12; w*=.78; d*=.78
+    dot((x,y,z+7),1.1,'#ffd24a',YG)
+for i in range(14): dot((-46+i*7,-21,8+1.5*math.sin(i*1.3)),1.25,('#ff4a30','#ff7a3a')[i%2],YG)
+flood(YG,[(-40,-50,3),(0,-56,3),(40,-50,3)],(0,0,16),1.6e5*U*U,'#ffb45a',90)
+# ---------- the Convention Centre with its two globes ----------
+CC=xf(*T(-128,-88),4,math.radians(68),1.2); wh=lin('#d5d3dc'); box(0,0,0,84,26,34,wh,CC); windows(0,0,0,84,26,34,CC,1.2,fh=8,cw=7,cool=0,fill=(.7,.55)); 
+for x,r in ((-46,24),(46,17)):
+    S=[(max(.01,r*math.sin(math.pi*i/14)),r*.86-r*math.cos(math.pi*i/14)) for i in range(15)]; lathe(S,lin('#6f86b8'),x,-6,26,CC)
+    for i in range(2,12):
+        for j in range(22):
+            if rng.random()<.6: th=math.pi*(i+.5)/14; a=2*math.pi*j/22; e=r+.6; dot((x+e*math.sin(th)*math.cos(a),-6+e*math.sin(th)*math.sin(a),r*.86-e*math.cos(th)),.62,('#5fb4ff','#8fe0ff','#5f8cff')[(i+j//4)%3],CC)
+flood(CC,[(-50,-90,4),(50,-90,4)],(0,0,18),5e5,'#b9ccff',85)
+# ---------- riverside screens: the gold Aurora tower and the Citi tower counting in the year ----------
+def screen(x,y,w,d,h,c,rot,s,tc,k=.16):
+    A=xf(*T(x,y),4,rot); box(0,0,0,w,d,h,c,A); windows(0,0,0,w,d,h,A,.5,fh=9,cw=7,cool=.1); box(0,-d/2-.8,h*.30,w*.86,1.2,h*.62,dim(tc,k),A,b=W)
+    for sx in (-1,1): beam((sx*w/2,-d/2-.6,0),(sx*w/2,-d/2-.6,h),1.7,dim(tc,.7),A,b=K)
+    n=max(1,len(s))
+    for i,l in enumerate(s): text(A@Matrix.Translation((0,-d/2-2.2,h*(.92-.62*(i+1)/n)+h*.62/n*.16)),l,h*.62/n*.72,'#fff2cf',k=.9)
+    box(0,0,h,w*.6,d*.6,7,c,A); return A
+AU=screen(62,-212,66,34,176,lin('#c8a050'),.05,('20','27'),'#ff9a2a'); flood(AU,[(-60,-90,5),(60,-90,5)],(0,0,100),1.3e6,'#ffc050',75)
+CI=screen(232,-146,64,36,190,lin('#7f8aa6'),-.12,(),'#4f7cff',.13)
+text(CI@Matrix.Translation((-14,-20.2,130)),'I',34,'#fff2cf',k=.9); text(CI@Matrix.Translation((0,-20.2,74)),'SH',34,'#fff2cf',k=.9); hp=[(16*math.sin(a)**3,13*math.cos(a)-5*math.cos(2*a)-2*math.cos(3*a)-math.cos(4*a)) for a in (2*math.pi*i/28 for i in range(28))]; K.add(ap(CI,[(11+hx*.98,-20.6,148+hy*1.05) for hx,hy in hp][::-1]),[tuple(range(28))],dim('#ff2a4a',.9))
+flood(CI,[(-60,-90,5),(60,-90,5)],(0,0,100),6e5,'#a9b8ff',75)
 # ---------- the rest ----------
-hero=lambda x,y:math.hypot(x+35,y+165)
-t.fill(pud,1500,lambda x,y:(20+min(1,max(0,(hero(x,y)-70)/160))*(rng.uniform(30,80)+95*math.exp(-((x-190)**2+(y-60)**2)/170**2)))*U,(20,38),15,test=lambda x,y,r:not(y<Y+30*U and abs(x-X)<95*U),lit=.5,cool=.4)
-t.fill(bund,700,lambda x,y:rng.uniform(16,50)*U+(-x-330)*.25*U,(18,32),6,lit=.5,cool=.1); t.trees(pud,520,(7,13)); t.trees(bund,220,(6,11))
-ship(-225,-190,95,44,'#5a2130','#ffe0b0'); ship(-235,60,85,34); ship(20,-385,5,40,'#5a2130','#ffe0b0'); ship(-150,-400,25,28); ship(260,-330,190,34,'#1f5a44')
-finish('shanghai',(-230,-760,130),(40,-60,190),36)
+hero=lambda x,y:math.hypot(x+35,y+165); st=Streets(15,100,96,14,ox=-6,oy=-24)
+t.p+=[(*T(-128,-88),54*U),(*T(62,-212),32*U),(*T(232,-146),32*U),(*T(-352,-288),52*U)]; vis=clear((SX,SY,24*U),(*T(110,-45),22*U),(*T(268,-25),24*U),(*T(62,-212),26*U),(*T(232,-146),26*U))
+ptest=lambda x,y,r:not(y<Y+30*U and abs(x-X)<92*U) and st.off(x,y,r) and not(y/U<-100 and 250<x/U<290) and not(x/U<-82 and y/U<-52)
+H=lambda x,y:(22+min(1,max(0,(hero(x,y)-70)/160))*(rng.uniform(25,75)+100*math.exp(-((x-190)**2+(y-60)**2)/170**2)))*(1 if vis(x*U,y*U,14*U) else .5)*U
+t.fill(pud,5200,H,(18,34),15,test=ptest,lit=.62,cool=.4,make=rich)
+t.fill(bund,2600,lambda x,y:rng.uniform(16,44)*U+max(0,-x-330)*.3*U,(16,29),6,lit=.62,cool=.1,make=rich); t.trees(pud,520,(7,13),test=st.off); t.trees(bund,220,(6,11))
+st.draw(pud,lambda x,y,r:math.hypot(x-X,y-Y)>68*U and math.hypot(x-SX,y-SY)>40*U,cars=.6); streetglow(t,pud,58); streetglow(t,bund,20)
+crowd(pud,240); crowd(bund,300,depth=(2,16))
+for i in range(20): a=2*math.pi*i/20; dot((X+66*math.cos(a),Y+66*math.sin(a),9),1.0,'#ff8fc4')
+ship(-225,-190,95,44,'#5a2130','#ffe0b0'); ship(-235,60,85,34); ship(150,-385,5,40,'#5a2130','#ffe0b0'); ship(260,-330,190,34,'#1f5a44')
+yakata(-60,-345,6,48,'#ff5fa8'); yakata(-180,-400,20,48,'#ffc445'); yakata(60,-430,-6,42,'#5fd0ff'); yakata(-222,-60,88,38,'#ffc445'); barge(-20,-420,8); launch(-215,150,85); launch(340,-290,10)
+done('shanghai',(-230,-760,130),(40,-60,190),36)
