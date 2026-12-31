@@ -1,0 +1,28 @@
+// Live room test against a running server: node tests/live.mjs [ws://host]
+const H=process.argv[2]??'ws://localhost:8787',room=1000+Math.floor(Math.random()*8000),P=[]
+const SLOW=+(process.env.SLOW??1),wait=ms=>new Promise(r=>setTimeout(r,ms*SLOW)),ok=(n,v)=>{console.log(v?'pass':'FAIL',n);if(!v)process.exitCode=1}
+const join=(n,id=crypto.randomUUID())=>new Promise((res,rej)=>{const ws=new WebSocket(`${H}/live/sydney/${room}`),c={ws,id,log:[],hey:[],host:[],send:m=>ws.send(JSON.stringify(m)),of:t=>c.log.filter(m=>m.t===t)};ws.onopen=()=>c.send({t:'hi',id,n});ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='go'&&/^Welcome/.test(m.n)){c.hey.push(m);return}if(m.bot||m.u==='host'){c.host.push(m);return}c.log.push(m);if(m.t==='in'||m.t==='full'){c.first=m;P.push(c);res(c)}};ws.onerror=rej})
+const r={k:'heart',a:1,b:2,x:0,h:50,z:50,s:7}
+const a=await join('Ana'),b=await join('Bo'),c=await join('Cy');await wait(150)
+ok('everyone sees the head count',a.of('n').at(-1)?.c===3)
+ok('a newcomer gets a welcome firework, seen by all',a.hey[0]?.n==='Welcome, Ana'&&a.hey[0].r.k==='draw')
+ok('a rush of newcomers shares welcomes',a.hey.length<=2)
+a.send({t:'go',r,n:'Ana'});await wait(200);const g=[a,b,c].map(x=>x.of('go')[0]);ok('a launch reaches all three with one burst time',g.every(m=>m&&m.at===g[0].at&&m.n==='Ana'))
+for(let i=0;i<12;i++)a.send({t:'go',r});await wait(300);ok('rapid fire is limited',b.of('go').length<=5&&a.of('no').length>=7)
+b.send({t:'go',r:{...r,k:'word',w:'f.u.c.k'}});b.send({t:'go',r:{k:'nope'}});b.ws.send('{bad json');await wait(200);ok('rude and broken launches are dropped',c.of('go').every(m=>m.r.k==='heart'))
+b.send({t:'set',shots:[{d:0,r},{d:1000,r}],n:'Bo'});await wait(200);ok('a midnight set reaches the others',c.of('set').length===1)
+const d=await join('Dee');ok('late joiners get stored sets',d.first.sets.length===1&&d.first.sets[0].n==='Bo')
+a.send({t:'say',x:'Happy new year!',n:'Ana'});await wait(200);ok('chat reaches everyone',[b,c,d].every(x=>x.of('say').at(-1)?.x==='Happy new year!'))
+a.send({t:'say',x:'<img src=x onerror=alert(1)>'});b.send({t:'say',x:'see evil.com'});b.send({t:'say',x:'f u c k off'});await wait(200);ok('links and abuse are blocked, sender told why',!c.of('say').some(m=>/evil|f u c/.test(m.x))&&b.of('no').filter(m=>m.x).length===2)
+for(let i=0;i<8;i++)c.send({t:'say',x:'spam '+i});await wait(200);ok('chat flooding is limited',d.of('say').filter(m=>/spam/.test(m.x)).length<=3)
+d.send({t:'say',x:'Again'});await wait(50);d.send({t:'say',x:'again'});await wait(200);ok('repeats are blocked',a.of('say').filter(m=>/again/i.test(m.x)).length===1)
+b.send({t:'say',x:'hello from Bo'});await wait(150)
+const late=await join('Late');ok('late joiners see recent chat',late.first.chat.some(l=>l.x==='hello from Bo'));late.ws.close()
+await wait(2600);ok('the host greets, and always says it is a bot',a.host.some(m=>m.t==='say'&&/Ana|Welcome|Glad|Hello/.test(m.x))&&a.host.every(m=>m.t==='say'?m.bot===1:/\(bot\)/.test(m.n)))
+ok('city totals arrive',a.of('world').at(-1)?.c.sydney>=4)
+const u=b.first.u;for(const x of [a,c,d])x.send({t:'rep',u});await wait(300);ok('three reports remove a set',a.of('gone').length===1)
+await wait(1000);const n=a.of('go').length;b.send({t:'go',r});await wait(200);b.send({t:'say',x:'still here'});await wait(200);ok('a muted person\'s chat is hidden and wiped',!a.of('say').some(m=>m.x==='still here')&&b.of('say').some(m=>m.x==='still here'))
+ok('a muted person is seen only by themself',a.of('go').length===n&&b.of('go').length>0)
+await Promise.all(Array.from({length:75+(late?1:0)},(_,i)=>join('p'+i)));const e=await join('Extra');ok('person 81 is sent to another room',e.first.t==='full')
+const t=Date.now();c.send({t:'go',r,n:'Cy'});await wait(500);ok('a full room of 80 all get a launch',P.filter(x=>x.first.t==='in'&&x.of('go').some(m=>m.n==='Cy')).length===80)
+P.forEach(x=>x.ws.close());await wait(300);process.exit()

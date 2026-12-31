@@ -1,0 +1,19 @@
+name: Submit a firework
+description: Send a firework you drew on the site
+title: "Firework: "
+labels: [firework]
+body:
+  - type: input
+    id: name
+    attributes: {label: What is it called?, placeholder: Snowflake}
+    validations: {required: true}
+  - type: textarea
+    id: design
+    attributes: {label: Your design, description: "Draw it at https://2027fireworks.com/?design, press Copy design, and paste it here.", render: json}
+    validations: {required: true}
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Your work
+      options:
+        - {label: "I drew this myself and share it under the MIT licence, credited to my GitHub name.", required: true}

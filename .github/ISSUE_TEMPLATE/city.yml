@@ -1,0 +1,16 @@
+name: Ask for a city, or say you're building one
+description: So two people don't build the same place
+title: "City: "
+labels: [city]
+body:
+  - type: input
+    id: city
+    attributes: {label: Which city?}
+    validations: {required: true}
+  - type: dropdown
+    id: who
+    attributes: {label: Who will build it?, options: ["I will", "I hope someone else will"]}
+    validations: {required: true}
+  - type: textarea
+    id: landmarks
+    attributes: {label: Which landmarks would people know it by?}

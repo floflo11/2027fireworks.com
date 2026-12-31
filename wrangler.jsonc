@@ -1,0 +1,8 @@
+{"name":"one-sky-2027","main":"server/index.ts","compatibility_date":"2026-12-01",
+ "assets":{"directory":"dist","binding":"ASSETS","run_worker_first":["/live/*","/api/*","/remind/*"],"not_found_handling":"single-page-application"},
+ "vars":{"CHAT":"on"}, // set to "off" and redeploy to close chat everywhere
+ "durable_objects":{"bindings":[{"name":"ROOM","class_name":"Room"},{"name":"LOBBY","class_name":"Lobby"},{"name":"BELL","class_name":"Bell"}]},
+ "migrations":[{"tag":"v1","new_sqlite_classes":["Room","Lobby"]},{"tag":"v2","new_sqlite_classes":["Bell"]}],
+ "workers_dev":true,
+ "routes":[{"pattern":"2027fireworks.com/*","zone_name":"2027fireworks.com"},{"pattern":"www.2027fireworks.com/*","zone_name":"2027fireworks.com"}],
+ "observability":{"enabled":true,"head_sampling_rate":0.05}}

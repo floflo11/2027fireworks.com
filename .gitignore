@@ -1,0 +1,11 @@
+node_modules
+dist
+.wrangler
+*.blend
+*.blend1
+__pycache__
+raw
+.dev.vars
+.state
+.DS_Store
+docs/superpowers
