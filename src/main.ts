@@ -158,7 +158,7 @@ function gift(c:CardData){const g=$<HTMLDialogElement>('#gift'),name=c.from||'A 
 
 // ---- the next midnight somewhere else ----
 const next=$('#next');let nextId='',nextText=''
-function around(t:number){const c=rehearse===null?CITIES.find(c=>c.ready&&c.id!==city.id&&t<midnight(c)+SHOW_MS):undefined,d=c?midnight(c)-t:0;next.hidden=!c;if(!c)return
+function around(t:number){const c=rehearse===null?CITIES.find(c=>c.ready&&c.id!==city.id&&t<midnight(c)+SHOW_MS):undefined,d=c?midnight(c)-t:0;next.hidden=!c||t<hush;if(next.hidden||!c)return
   const s=d>0?`${c.name}'s midnight in ${left(d)}`:`It's midnight in ${c.name}. Watch now`;if(s!==nextText){next.textContent=nextText=s;nextId=c.id;next.classList.toggle('hot',d<600e3)}}
 next.onclick=()=>location.href='/'+nextId
 
