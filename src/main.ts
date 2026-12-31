@@ -1,5 +1,5 @@
 import {World} from './world'; import {Fireworks} from './fireworks'; import {Net,myId,type Line} from './net'; import {cuteName} from './cute'; import {Sound} from './audio'; import {record} from './clip'
-import {CITIES,midnight,guess} from './cities'; import {worldMap} from './map'; import {Music} from './music'; import {bell} from './bell'; import {cues,showStart,inShow,SHOW_MS} from './show'; import {glyph,label,path} from './glyph'
+import {CITIES,midnight,guess} from './cities'; import {worldMap} from './map'; import {Music} from './music'; import {bell} from './bell'; import {cues,showStart,inShow,SHOW_MS} from './show'; import {glyph,label,path} from './glyph'; import {snow} from './snow'
 import {COLORS,KINDS,RISE,MAX_POINTS,cleanText,type Kind,type Recipe,type Shot} from './recipe'
 const $=<T extends HTMLElement>(s:string)=>document.querySelector(s) as T, params=new URLSearchParams(location.search)
 const store={get:(k:string)=>{try{return localStorage.getItem(k)}catch{return null}},set:(k:string,v:string)=>{try{localStorage.setItem(k,v)}catch{}}}
@@ -127,11 +127,12 @@ if(params.has('design')){setTimeout(()=>choose('draw'));const b=document.createE
 
 // ---- the loop ----
 let seen=now()+RISE-2500,clock=''
+const flakes=city.snow?snow():null;if(flakes)world.scene.add(flakes.o)
 function frame(){requestAnimationFrame(frame);skew+=(net.offset-skew)*(Math.abs(net.offset-skew)>1500?1:.02)
   const t=now(),to=t+RISE+80;seen=Math.max(seen,t-1500);if(to>seen){for(const c of cues(city.id,t0,[...net.sets.values()].filter(s=>!hidden.has(s.u)),seen,to)){world.fw.fire(c.r,sec(c.at),sec(t));if(c.n&&c.at>t)pinName(c.r,c.n,c.u!,c.at-t)}seen=to}
   {const s=showStart(t,t0),d=s-t;let h=t<t0?(d<=11e3?`<b>${Math.max(1,Math.ceil(d/1000))}</b>`:'Midnight in '+left(d).replace(/\d/g,'<b>$&</b>')):t<s+SHOW_MS&&t>=s?city.hello:'Next show in '+left(d).replace(/\d/g,'<b>$&</b>');if(h!==clock)$('#clock').innerHTML=clock=h
     document.body.classList.toggle('quiet',t>s-11e3&&t<s+9e3);document.body.classList.toggle('soon',d>0&&d<600e3&&t<t0);music.tick((t0-t)/1000,t>s-12e3&&t<s+SHOW_MS);around(t)}
-  world.render(sec(t))}
+  flakes?.tick(sec(t));world.render(sec(t))}
 choose('peony');swatch();document.fonts.load('40px Federo').then(()=>paint())
 world.load(city).then(()=>requestAnimationFrame(frame)).catch(e=>{console.error(e);note('The city didn\'t load. Check your connection and refresh.')})
 if(params.has('dev'))(window as any).sky={world,net,launch,choose,sound}
