@@ -73,7 +73,7 @@ Open http://localhost:8787/lisbon and `?midnight=20`, on a phone-sized window to
 
 ## What happens next
 
-An automatic review by Claude reads your pull request, usually within a couple of hours, and either approves it or says exactly what to change. It can make mistakes, so just reply if something looks wrong. Iris adds approved work to the site.
+An automatic review by Claude reads your pull request, usually within a couple of hours, and either approves it or says exactly what to change. It can make mistakes, so just reply if something looks wrong. Approved drawings and cities then go live by themselves, a little later if a midnight is close. Iris looks at code changes in person. For that to work, put your own GitHub name in `by` and keep other changes in a separate pull request.
 
 ## What we can't accept
 
