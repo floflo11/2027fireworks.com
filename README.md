@@ -5,7 +5,7 @@
 We're building 3D cities and setting off fireworks over them together for the new year.<br>
 It's open source, and anyone can add a city or draw a firework.
 
-<a href="https://2027fireworks.com"><img src=".github/media/film.gif" width="400" alt="Fireworks over Tokyo, Paris, New York, Cairo and Sydney, then a hand-drawn cat bursts over Hong Kong, and 2027 lights up above a snowy Great Wall"></a>
+<a href="https://2027fireworks.com"><img src=".github/media/film.gif" width="400" alt="Fireworks over Tokyo, a hand-drawn cat bursting over Hong Kong, then Paris, New York, Cairo, Sydney and Dubai, and 2027 lights up above a snowy Great Wall"></a>
 
 [![Open the site](https://img.shields.io/badge/open_it-2027fireworks.com-e0a548?style=for-the-badge)](https://2027fireworks.com)
 [![How to add something](https://img.shields.io/badge/add_something-how_to-e0708e?style=for-the-badge)](CONTRIBUTING.md#add-a-city)
