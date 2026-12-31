@@ -2,7 +2,7 @@ import {ANIMALS,MOODS,cuteName} from '../src/cute'
 import {expect,test} from 'vitest'
 import {parseRecipe,parseShots,cleanText} from '../src/recipe'
 import {CITIES,midnight,guess} from '../src/cities'
-import {cues,showStart,inShow,SHOW_MS} from '../src/show'
+import {AULD} from '../src/score'; import {cues,showStart,inShow,SHOW_MS} from '../src/show'
 import {rude,chatProblem} from '../server/words'
 const ok={k:'peony',a:1,b:2,x:0,h:50,z:50,s:1}
 test('recipes are clamped and bad ones refused',()=>{
@@ -16,11 +16,11 @@ test('guess prefers the visitor\'s own zone, then the same part of the world',()
   expect(g(-5,'America/New_York')).toBe('newyork');expect(g(-6,'America/Mexico_City')).toBe('chicago');expect(g(-10,'Pacific/Honolulu')).toBe('sanfrancisco')})
 test('cities are in midnight order',()=>{for(let i=1;i<CITIES.length;i++)expect(midnight(CITIES[i])).toBeGreaterThanOrEqual(midnight(CITIES[i-1]))})
 test('every client gets the same cues however it slices time',()=>{const t0=midnight(CITIES[0]),sets=[{u:'b',n:'B',shots:[{d:100,r:ok as any}]},{u:'a',n:'A',shots:[{d:0,r:ok as any}]}]
-  const one=cues('sydney',t0,sets,t0-30e3,t0+60e3);const many=[];for(let t=t0-30e3;t<t0+60e3;t+=16)many.push(...cues('sydney',t0,[...sets].reverse(),t,Math.min(t+16,t0+60e3)))
+  const one=cues('sydney',t0,sets,t0-30e3,t0+240e3);const many=[];for(let t=t0-30e3;t<t0+240e3;t+=16)many.push(...cues('sydney',t0,[...sets].reverse(),t,Math.min(t+16,t0+240e3)))
   const k=(c:any)=>c.at+c.r.k+c.r.s+c.r.x;expect(many.map(k).sort()).toEqual(one.map(k).sort());expect(one.filter(c=>c.r.w==='2027').length).toBe(1);for(const u of ['a','b']){const at=one.filter(c=>c.u===u).map(c=>c.at-t0);expect(at.some(t=>t<-10e3)).toBe(true);expect(at.some(t=>t>=-8e3&&t<-7e3)).toBe(true);expect(at.some(t=>t>0)).toBe(true)}
   // it only ever gets busier on the way to midnight, and ends in a barrage
   const per=[8,6,4,2,0].map(n=>one.filter(c=>c.at>=t0-(n+2)*1000&&c.at<t0-n*1000).length);expect([...per].sort((a,b)=>a-b)).toEqual(per);expect(per[4]).toBeGreaterThan(18)
-  expect(one.filter(c=>c.at===t0&&c.r.k!=='word').length).toBe(6)})
+  expect(one.filter(c=>c.at===t0&&c.r.k!=='word').length).toBeGreaterThan(5)})
 test('your own set always makes the countdown, however big the crowd',()=>{const t0=midnight(CITIES[0]),sets=Array.from({length:120},(_,i)=>({u:'u'+String(i).padStart(3,'0'),n:'N',shots:Array.from({length:8},(_,d)=>({d:d*1000,r:ok as any}))}))
   const mine=cues('sydney',t0,sets,t0-8001,t0,'u099').filter(c=>c.u==='u099');expect(mine.length).toBe(8);expect(cues('sydney',t0,sets,t0-8001,t0).filter(c=>c.n).length).toBeLessThan(32)})
 test('show replays every ten minutes after midnight',()=>{const t0=1e12;expect(showStart(t0-5,t0)).toBe(t0);expect(showStart(t0+SHOW_MS+1,t0)).toBe(t0+600e3);expect(inShow(t0+400e3,t0)).toBe(false);expect(inShow(t0+595e3,t0)).toBe(true)})
@@ -41,3 +41,5 @@ test('the map knows every city and finds the closest one, across the date line t
 import {existsSync,statSync} from 'fs'
 test('every open city has its model, small enough for a phone, and a proper credit',()=>{for(const c of CITIES.filter(c=>c.ready)){for(const e of ['glb','webp']){const f=`public/cities/${c.id}.${e}`;expect(existsSync(f),f).toBe(true);expect(statSync(f).size,f).toBeLessThan(2.1e6)}
   if(c.by)expect(c.by).toMatch(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/)}})
+test('there is a firework on every note of the tune, and never too many at once',()=>{const t0=midnight(CITIES[0]),all=cues('sydney',t0,[],t0-32e3,t0+299e3),at=new Set(all.map(c=>c.at-t0));for(const v of [0,64,252])AULD.forEach((bar,b)=>{let x=0;for(const [,len] of bar){expect(at.has((v+b*2+x*.5)*1000),`${v}/${b}/${x}`).toBe(true);x+=len}})
+  const cost=(c:any)=>c.r.k==='peony'&&c.r.z<=12?105:({peony:440,willow:210,palm:80,ring:220,crackle:320,heart:300,word:900} as any)[c.r.k]??300;let worst=0,when=0;for(let t=-32e3;t<298e3;t+=250){const n=all.filter(c=>c.at-t0>=t&&c.at-t0<t+2600).reduce((s,c)=>s+cost(c),0);if(n>worst){worst=n;when=t}}console.log('busiest 2.6 s:',worst,'sparks at',when/1000);expect(worst).toBeLessThan(17000)})

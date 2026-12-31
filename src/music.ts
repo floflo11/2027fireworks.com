@@ -1,16 +1,11 @@
-// "Auld Lang Syne" (traditional, public domain), played as it goes: a music box while people wait, silence for the countdown,
-// then the whole band once the midnight bells have rung. A few freely written bars between verses keep it from wearing thin.
-import type {Sound} from './audio'
+// "Auld Lang Syne" (traditional, public domain), played as it goes: a music box while people wait,
+// then the orchestra (public/show.m4a, made by tools/anthem.mjs) carries the countdown and the show. A few freely written bars between verses keep it from wearing thin.
+import type {Sound} from './audio'; import {AULD,recordingAt} from './score'
+declare const SHOW_FILE:string
 const hz=(n:number)=>440*2**((n-69)/12)
 // Four gentle bars at a time, in D: chord notes as MIDI numbers, bass first
 const TURNS=[[[38,57,62,66,69],[33,57,61,64,69],[35,54,59,62,66],[31,55,59,62,66]],[[31,55,59,62,69],[33,57,61,64,69],[38,57,62,66,69],[35,54,59,62,69]],[[35,54,59,62,66],[31,55,59,62,66],[38,57,62,66,69],[33,57,61,64,71]],[[28,55,59,62,66],[31,55,59,62,69],[38,54,57,62,66],[33,57,62,64,69]]]
 const TUNE=[74,76,78,81,83,86,88,90],BAR=2.5
-/** Sixteen bars of [semitones above D, beats]. Every bar adds up to four beats; the tune starts on the beat before. */
-export const AULD:[number,number][][]=[
-  [[0,1.5],[0,.5],[0,1],[4,1]],[[2,1.5],[0,.5],[2,1],[4,1]],[[0,1.5],[0,.5],[4,1],[7,1]],[[9,3],[9,1]],
-  [[7,1.5],[4,.5],[4,1],[0,1]],[[2,1.5],[0,.5],[2,1],[4,1]],[[0,1.5],[-3,.5],[-3,1],[-5,1]],[[0,3],[9,1]],
-  [[7,1.5],[4,.5],[4,1],[0,1]],[[2,1.5],[0,.5],[2,1],[9,1]],[[7,1.5],[4,.5],[4,1],[7,1]],[[9,3],[9,1]],
-  [[7,1.5],[4,.5],[4,1],[0,1]],[[2,1.5],[0,.5],[2,1],[4,1]],[[0,1.5],[-3,.5],[-3,1],[-5,1]],[[0,4]]]
 // Two chords a bar, bass first: D, A7, G, B minor
 const D=[38,57,62,66],A=[33,55,61,64],G=[31,55,59,62],Bm=[35,54,59,62],UNDER=[[D,D],[A,A],[D,D],[G,G],[D,D],[A,A],[Bm,G],[D,D]],REST=7
 export class Music{private bus?:GainNode;private duckG?:GainNode;private at=0;private bar=0;private turn=TURNS[0];private step=3;private open=false;private song=0
@@ -37,7 +32,17 @@ export class Music{private bus?:GainNode;private duckG?:GainNode;private at=0;pr
     if(lift>.05)for(let i=0;i<4;i++)this.tone(t+i*BAR/4,hz(c[0]+12),'triangle',.12*lift,.01,.45,500)
     this.bar++}
   duck(){const c=this.s.ctx;if(!c||!this.duckG)return;const g=this.duckG.gain,t=c.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(.45,t,.03);g.setTargetAtTime(1,t+.9,.7)}
+  // ---- the orchestra ----
+  private film?:AudioBuffer;private asked=0;private src?:AudioBufferSourceNode;private gain?:GainNode;private t0=0;private checked=0
+  private fetchFilm(c:AudioContext){if(this.film||performance.now()<this.asked)return;this.asked=performance.now()+15e3;fetch('/show.m4a?v='+SHOW_FILE).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>c.decodeAudioData(b)).then(b=>this.film=b).catch(()=>{})}
+  private rest(c:AudioContext,fade=.25){if(!this.src)return;this.gain!.gain.cancelScheduledValues(c.currentTime);this.gain!.gain.setTargetAtTime(0,c.currentTime,fade/3);try{this.src.stop(c.currentTime+fade*2)}catch{};this.src=undefined}
+  /** Keeps the recording on the show's clock. Late arrivals join in the right bar, and a drifting clock is pulled back. */
+  private orchestra(c:AudioContext,since:number):boolean{const p=recordingAt(since);if(p===null||document.hidden||!this.film){this.rest(c,.6);this.s.under=1;return false}
+    const t=c.currentTime,late=c.outputLatency||c.baseLatency||0;if(this.src&&t-this.checked<1)return true;this.checked=t
+    if(this.src&&Math.abs(t-this.t0-(p+late))<.09)return true
+    this.rest(c,.08);const src=this.src=c.createBufferSource(),v=this.gain=c.createGain();src.buffer=this.film;src.connect(v);v.connect(this.s.out!);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(1.15,t+.06)
+    const from=Math.max(0,p+late);src.start(t,from);this.t0=t-from;this.s.under=.5;return true}
   /** Safe to call every frame. to = seconds until midnight, since = seconds since the nearest show began (negative before it). */
-  tick(to:number,since:number){const c=this.s.ctx;if(!c||!this.s.out||c.state!=='running')return;if(!this.bus)this.setup(c)
-    const big=since>6&&since<300,on=(since<-12||since>6)&&!document.hidden,t=c.currentTime;if(on!==this.open){this.open=on;this.bus!.gain.cancelScheduledValues(t);this.bus!.gain.setTargetAtTime(on?(big?1.25:.8):0,t,!on?1.1:big?.3:1.2);if(on){this.song=0;this.at=Math.max(this.at,t+.1)}}
-    if(!on)return;if(this.at<t)this.at=t+.05;while(this.at<t+.5){this.bar4(this.at,to>0&&to<120?1-to/120:0,big);this.at+=BAR}}}
+  tick(to:number,since:number){const c=this.s.ctx;if(!c||!this.s.out||c.state!=='running')return;if(!this.bus)this.setup(c);if(since>-150&&since<300)this.fetchFilm(c)
+    const band=this.orchestra(c,since),between=since>112&&since<236,big=since>6&&since<300,on=!band&&(since<-12||since>6)&&!document.hidden,t=c.currentTime;if(on!==this.open){this.open=on;this.bus!.gain.cancelScheduledValues(t);this.bus!.gain.setTargetAtTime(on?(big&&!between?1.25:.8):0,t,!on?.8:big?.3:1.2);if(on){this.song=0;this.at=Math.max(this.at,t+.1)}}
+    if(!on)return;if(this.at<t)this.at=t+.05;while(this.at<t+.5){if(between&&this.film)this.write(this.at,.15);else this.bar4(this.at,to>0&&to<120?1-to/120:0,big);this.at+=BAR}}}

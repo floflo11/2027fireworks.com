@@ -1,5 +1,7 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+/show.m4a
+  Cache-Control: public, max-age=86400
 /cities/*
   Cache-Control: public, max-age=3600
 /*

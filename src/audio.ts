@@ -12,7 +12,8 @@ const ORDER=['lift','peony','whistle','draw','~draw','word','~word','water','who
 export class Sound{
   ctx?:AudioContext;out?:GainNode;tap?:MediaStreamAudioDestinationNode;on=true
   readonly voices=new Set<Voice>()
-  private loud=.62;private small=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;private cap=this.small?14:26
+  /** Turned down while the orchestra plays, so the booms sit under it. */
+  under=1;private loud=.62;private small=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;private cap=this.small?14:26
   private bank=new Map<string,AudioBuffer>();private wet?:ConvolverNode;private night:AudioBufferSourceNode[]=[]
   private heard:number[]=[];private lifts:number[]=[];private sec=99;private woke=-1e9
 
@@ -70,7 +71,7 @@ export class Sound{
     let k=(bang?'peony':kind) as Kind,longs=0;for(const v of this.voices)if(v.long)longs++
     if(longs>=3&&(k==='willow'||k==='crackle'))k='peony' // more than three sizzles at once is just noise
     const near=clamp((15.2-Math.hypot(x,y-2.25,12.6-z))/3,0,1),big=clamp((size-.65)/1.05,0,1),close=clamp(near*.6+big*.55,0,1)
-    const pan=x/4,at=.06+.34*(1-close),gain=LEVEL[k]*(.28+.72*close)*vary(.1)/(1+busy*.13),cut=1000*Math.pow(15,close),send=.6-.3*close,rate=(1.1-.2*big+(bang?.25:0))*vary(bang?.12:.05)
+    const pan=x/4,at=.06+.34*(1-close),gain=this.under*LEVEL[k]*(.28+.72*close)*vary(.1)/(1+busy*.13),cut=1000*Math.pow(15,close),send=.6-.3*close,rate=(1.1-.2*big+(bang?.25:0))*vary(bang?.12:.05)
     this.play(k,{at,gain,rate,pan,cut,send,long:k==='willow'||k==='crackle'})
     if((k==='heart'||k==='draw'||k==='word')&&busy<5)this.play('~'+k,{at:at+.03,gain:gain*(k==='draw'?.2:.3),rate:this.sec<=11&&this.sec>0?1:pick(k==='heart'?[.75,1,1,1.5]:[.75,1,1,1.125,1.25]),pan,cut:5000,send:.45})}
 

@@ -1,4 +1,5 @@
 // Pure timing. Same inputs give everyone the same sky, including people who join late.
+import {AULD,CHORDS,BEAT,BAR,AT,HITS,ENCORE} from './score'
 import {rand,hash,type Recipe,type MidnightSet,type Kind} from './recipe'
 export interface Cue{at:number;r:Recipe;n?:string;u?:string}
 export const SHOW_MS=300e3, REPLAY_MS=600e3, LEAD=32e3
@@ -14,7 +15,7 @@ export function programme(start:number,seed:number,sets:MidnightSet[],me=''):Cue
   // Quick bangs that come faster and faster until they run together at `end`. They keep clear of the middle, where the numerals are.
   const drum=(end:number,ms:number,slow:number)=>{let n=0;for(let d=ms;d>40;d-=48+slow*Math.pow(d/ms,1.5)){const m=n++%2?1:-1,q=1-d/ms;const x=36+g()*56,h=6+g()*(24+q*48),a=q>.6?n%7:n%3?2:7;shell(end-d,'peony',a,7,m*x,h,5+q*7);if(q>.7)shell(end-d+22,'peony',(a+3)%7,7,-m*(36+g()*56),6+g()*70,5+q*7)}}
   // Everything opens in the same instant, around the words
-  const volley=(at:number)=>{w(start+at,'Happy',2,7,88,100);w(start+at,'2027',2,7,100,62)
+  const volley=(at:number,words=true)=>{if(words){w(start+at,'Happy',2,7,88,100);w(start+at,'2027',2,7,100,62)}
     both(at,'peony',0,2,86,76,72);both(at,'peony',4,7,88,24,60);both(at,'peony',6,2,54,2,50);both(at+90,'palm',2,7,24,0,40);both(at+260,'crackle',7,2,68,30,60);both(at+420,'willow',2,2,90,66,80);drum(at+1300,1250,40)}
   const crowd=[...sets].sort((a,b)=>a.u===me?-1:b.u===me?1:a.u<b.u?-1:1)
   // THE LAST THIRTY SECONDS. Planned fireworks one at a time under their owners' names, a little quicker each time.
@@ -27,30 +28,34 @@ export function programme(start:number,seed:number,sets:MidnightSet[],me=''):Cue
   drum(0,10000,900)
   // MIDNIGHT.
   volley(0)
-  // a fan opens from the middle outward, mirrored
-  for(let n=0;n<7;n++)both(3500+n*190,n%3===2?'willow':'peony',[0,1,2,3,4,5,6][n],n%2?7:2,8+n*13.5,16+n*8,50)
-  // stillness, one light climbs, and the whole sky turns gold
-  shell(7000,'willow',2,2,0,68,100);both(7450,'willow',2,2,46,56,90);both(7900,'willow',2,2,88,38,70)
-  // answers across the water, a heart over the city, then the skyline races end to end and back
-  for(let i=0;i<6;i++)shell(10600+i*330,i%2?'crackle':'ring',[4,6,5,3,0,4][i],7,(i%2?1:-1)*(74-i*9),30+i*5,45)
-  shell(13300,'heart',0,6,0,52,95);both(13900,'peony',6,7,80,34,45)
-  for(let i=0;i<9;i++)shell(15600+i*130,'palm',[0,1,2,3,4,5,6,2,7][i],2,-92+i*23,8+(i%2)*8,35)
-  for(let i=0;i<9;i++)shell(17200+i*130,'peony',[7,6,5,4,3,2,1,0,2][i],7,92-i*23,34+Math.sin(i/8*Math.PI)*26,48)
+  // THE MUSIC. Every note of the tune opens a firework: the higher the note the higher it flies, and each line of the song sweeps across the sky.
+  const HUE:Record<string,number>={D:2,A:6,G:4,B:5}
+  const verse=(t0:number,big:number,quietMiddle:number)=>AULD.forEach((bar,b)=>{let x=0;const t=t0+b*BAR,dir=(b>>2)%2?-1:1;for(const [semi,len] of bar){const T=(t+x*BEAT)*1000,u=((b%4)*4+x)/16,c=HUE[CHORDS[b][x<2?0:1]],h=20+(semi+5)*3.6,px=dir*(u*150-75)
+      if(t<quietMiddle){const m=46+u*46;len>=1?both(T,len>1?'peony':'ring',c,7,m,h,38+len*8):both(T,'peony',7,7,m,h,12)}
+      else if(len>=3)both(T,'willow',c,2,34,h,86),big>1&&shell(T,'peony',7,c,0,h+8,90)
+      else if(len===.5)shell(T,'peony',7,7,px,h,12)
+      else big>1?both(T,len>1?'peony':'ring',c,b%2?7:2,Math.abs(px)+8,h,40+len*14):shell(T,len>1||x===0?'peony':b%2?'ring':'peony',c,7,px,h,44+len*14)
+      x+=len}
+    // the drums: gold fountains on the bar line, quick bangs on the off-beats
+    both(t*1000,'palm',2,HUE[CHORDS[b][0]],62+b%3*13,4+b%2*8,24+big*8);for(const d of big>1?[.75,1,1.5,1.75]:[.75,1.5])both(t*1000+d*1000,'peony',b%2?2:7,7,50+g()*44,4+g()*26,11)
+    if(b%4===3)for(let k=0;k<4;k++)both((t+1+k*.25)*1000,'peony',k*2,7,30+k*20,14+k*14,12)
+    if(big>1&&b%4===0)both(t*1000,'crackle',7,2,80,52,60)})
+  const climb=(t0:number)=>{for(let b=0;b<8;b++)both((t0+b*BAR)*1000,'palm',b%2?6:2,2,90-b*9,2+b*4,16+b*5);drum(t0*1000+16000,15800,1300)}
+  // eight accents, a drum roll, then the last chord takes the whole sky
+  const close=(t0:number,words:boolean)=>{HITS.forEach((h,i)=>{const T=(t0+h-AT.end)*1000;both(T,i%2?'peony':i%4?'crackle':'peony',[2,6,4,0,3,5,2,7][i],7,18+i*10,26+(i%3)*18,i%2?46:70)})
+    drum((t0+8)*1000,1900,60);volley((t0+8)*1000,words);for(let i=0;i<7;i++)shell((t0+8.7)*1000+Math.abs(i-3)*150,'willow',2,2,-93+i*31,56-Math.abs(i-3)*5,95);both((t0+9.6)*1000,'crackle',7,2,40,58,100)}
+  verse(AT.one,1,9.6)
+  // a breath: one light at a time over the piano
+  ;(['willow','ring','heart','willow','ring','palm','heart','willow'] as Kind[]).forEach((k,b)=>shell((AT.calm+b*BAR)*1000,k,[2,4,6,2,5,6,0,2][b],k==='heart'?6:2,[0,-46,38,-20,56,-62,12,0][b],[64,40,52,58,44,20,56,72][b],[96,50,72,84,50,40,84,100][b]))
+  climb(AT.rise);volley(AT.two*1000,false);verse(AT.two,2,AT.two);close(AT.end,false)
   // waves that build, breathe, and build again
-  for(let t=20500;t<SHOW_MS-30e3;){const wave=.5-.5*Math.cos(t/38e3*Math.PI*2)
+  for(let t=114000;t<234000;){const wave=.5-.5*Math.cos(t/38e3*Math.PI*2)
     if(g()<.12){const k=KS[g()*KS.length|0],a=g()*8|0,b=g()*8|0;for(let j=0;j<5;j++)shell(t+j*140,k,a,b,-80+j*40,38+(j%2)*18,45)}
     else o.push({at:start+t,r:pickRecipe(g,wave*20)});t+=1900-1350*wave+g()*500}
-  const gap=sets.length?Math.min(6000,(SHOW_MS-45e3)/sets.length):0
-  ;[...sets].sort((a,b)=>a.u<b.u?-1:1).forEach((s,i)=>s.shots.forEach(c=>o.push({at:start+10e3+i*gap+c.d,r:c.r,n:s.n,u:s.u})))
-  // FINALE. Slow gold, a rainbow that keeps gaining speed, bangs that run together, then everything at once.
-  const F=SHOW_MS-26e3
-  shell(F,'willow',2,2,0,60,85);both(F+1900,'willow',2,2,55,48,70);both(F+3600,'willow',2,7,86,34,60)
-  for(let i=0,t=F+5600;i<26;i++){const q=i/25,x=i%3===2?g()*24:20+g()*70;shell(t,i%5===4?'crackle':i%7===3?'ring':'peony',i*3%7,i%2?7:2,(i%2?1:-1)*x,24+q*22+g()*18,45+q*20);t+=620-430*q}
-  drum(F+18800,3600,420);volley(F+18800)
-  // the last blast: colour low down, then a gold curtain across the whole sky that hangs until the end
-  for(let i=0;i<8;i++)shell(F+22600+i*70,'peony',[0,1,2,3,4,5,6,7][i],7,-88+i*25,18+(i%2)*14,50)
-  for(let i=0;i<7;i++)shell(F+23300+Math.abs(i-3)*150,'willow',2,2,-93+i*31,52-Math.abs(i-3)*5,95)
-  both(F+24300,'crackle',7,2,40,58,100)
+  const gap=sets.length?Math.min(6000,112e3/sets.length):0
+  ;[...sets].sort((a,b)=>a.u<b.u?-1:1).forEach((s,i)=>s.shots.forEach(c=>o.push({at:start+114e3+i*gap+c.d,r:c.r,n:s.n,u:s.u})))
+  // FINALE. The climb, the second verse and the last chord come round again.
+  climb(AT.rise+ENCORE);volley((AT.two+ENCORE)*1000,false);verse(AT.two+ENCORE,2,0);close(AT.end+ENCORE,true)
   return o.sort((a,b)=>a.at-b.at)}
 /** The last eight seconds and midnight with just one person's set, timed from zero. */
 export const taste=(set:MidnightSet)=>programme(0,7,[set],set.u).filter(c=>c.at>=-8000&&c.at<1500)

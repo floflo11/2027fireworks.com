@@ -1,2 +1,3 @@
-import {expect,it} from 'vitest'; import {AULD} from '../src/music'
+import {expect,it} from 'vitest'; import {AULD,AT,ENCORE,CHORDS,recordingAt} from '../src/score'
 it('Auld Lang Syne has sixteen full bars and ends at home',()=>{expect(AULD.length).toBe(16);for(const b of AULD)expect(b.reduce((n,x)=>n+x[1],0)).toBe(4);expect(AULD[15]).toEqual([[0,4]]);expect(AULD[1]).toEqual(AULD[5])})
+it('the recording starts with the countdown, returns for the finale and ends on the last chord',()=>{expect(CHORDS.length).toBe(16);expect(recordingAt(-33)).toBeNull();expect(recordingAt(0)).toBe(32);expect(recordingAt(150)).toBeNull();expect(recordingAt(AT.two+ENCORE)).toBe(recordingAt(AT.two));expect(AT.done+ENCORE).toBe(300)})
