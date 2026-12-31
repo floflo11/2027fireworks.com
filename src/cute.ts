@@ -5,6 +5,7 @@ export const ANIMALS:Record<string,string[]>={
   sydney:['Koala','Wombat','Quokka','Kangaroo','Platypus','Kookaburra','Wallaby','Echidna'],
   tokyo:['Shiba','Tanuki','Akita','Kitsune','Koi','Sika Deer','Crane','Snow Hare'],
   shanghai:['Panda','Red Panda','Crane','Goldfish','Rabbit','Pangolin','Tiger','Duckling'],
+  beijing:['Panda','Magpie','Crane','Swift','Monkey','Rabbit','Snow Tiger','Fox Cub'],
   dubai:['Camel','Falcon','Oryx','Gazelle','Sand Cat','Flamingo','Sea Turtle','Desert Fox'],
   paris:['Rooster','Poodle','Papillon','Marmot','Dormouse','Swan','Bunny','Hedgehog'],
   london:['Corgi','Hedgehog','Robin','Badger','Otter','Puffin','Squirrel','Red Fox'],

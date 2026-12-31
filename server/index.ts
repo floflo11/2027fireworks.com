@@ -112,7 +112,7 @@ export class Room extends DurableObject<Env>{
   /** One firework from the community's designs for each person who arrives, except while a show is on. */
   private async welcome(w:Who){const now=Date.now(),city=this.here();if(!city||w.mute||now-this.greeted<WELCOME)return
     if(this.showing(city,now))return
-    this.greeted=now;this.design(w.n?`Welcome, ${w.n}`:'Welcome',w.u,2600,Math.round(Math.random()*70-35));if(this.env.CHAT==='on')setTimeout(()=>this.bot(welcomeLine(w.n?' '+w.n:'',now/1000)),4200)}
+    this.greeted=now;this.design(w.n?`Welcome, ${w.n}`:'Welcome',w.u,2600,Math.round(Math.random()*70-35));if(this.env.CHAT==='on')setTimeout(()=>this.bot(welcomeLine(w.n?', '+w.n:'',now/1000)),4200)}
   private name(v:unknown){const n=cleanText(v,18);return !n||rude(n)?'':n}
   async webSocketClose(ws:WebSocket){const had=ws.deserializeAttachment();ws.serializeAttachment(null);try{ws.close(1000,'bye')}catch{};if(had){this.all({t:'n',c:this.people().length},ws);await this.soon(1500)}}
   async webSocketError(ws:WebSocket){return this.webSocketClose(ws)}}
