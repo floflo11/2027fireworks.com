@@ -11,7 +11,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
 export class World{
   scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(40,1,.1,200);r:THREE.WebGLRenderer;fw:Fireworks;orbit=0;after?:()=>void;lift=1;private q=1;private ema=12;private lastT=0;private settle=0;private want=0
   private comp:EffectComposer;private bloom:UnrealBloomPass;private water:any;private sky:THREE.ShaderMaterial;private city?:THREE.Group
-  private lights:{l:THREE.PointLight;at:number;p:number}[]=[];private lastFlash=-9;private li=0;private glow=new THREE.Color(0);small:boolean;rec=false
+  private lights:{l:THREE.PointLight;at:number;p:number}[]=[];private lastFlash=-9;private li=0;private glow=new THREE.Color(0);small:boolean;/** Height of the controls: the scene sits above them. */dock=170;rec=false
   constructor(public canvas:HTMLCanvasElement){
     this.small=matchMedia('(pointer: coarse)').matches
     const r=this.r=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0
@@ -60,10 +60,10 @@ export class World{
   aim(x:number,y:number){const v=new THREE.Vector3(x/innerWidth*2-1,1-y/innerHeight*2,.5).unproject(this.cam).sub(this.cam.position),t=-this.cam.position.z/v.z,p=this.cam.position.clone().addScaledVector(v,t)
     return{x:Math.round(Math.max(-100,Math.min(100,p.x/.036))),h:Math.round(Math.max(0,Math.min(100,(p.y-1.7)/.036)))}}
   render(now:number){this.pace();this.orbit+=(this.want-this.orbit)*.06
-    const tall=this.cam.aspect<1,a=this.orbit+(calm?0:Math.sin(now*.07)*.11),d=tall?12.4:12.6;this.cam.position.set(Math.sin(a)*d,tall?2.5:2.25,Math.cos(a)*d);this.cam.lookAt(tall?.15:0,tall?2.45:2.5,0)
+    const tall=this.cam.aspect<1,a=this.orbit+(calm?0:Math.sin(now*.07)*.11),d=tall?13.5:13.2;this.cam.position.set(Math.sin(a)*d,tall?2.5:2.25,Math.cos(a)*d);this.cam.lookAt(tall?.15:0,tall?2.45:2.5,0)
     this.glow.setRGB(0,0,0);for(const s of this.lights){const t=now-s.at,f=t<0?0:(.8*Math.exp(-t*1.5)+.5*Math.exp(-t*8))*(1-Math.exp(-t*30))*Math.min(1,s.p/20);s.l.intensity=s.p*f*(calm?.5:1);this.glow.r+=s.l.color.r*f*.016;this.glow.g+=s.l.color.g*f*.016;this.glow.b+=s.l.color.b*f*.016}
     const top=Math.max(this.glow.r,this.glow.g,this.glow.b),keep=top>.018?.018/top:1;this.glow.multiplyScalar(keep);if(keep<1)for(const s of this.lights)s.l.intensity*=.35+.65*keep
     for(const [m,k] of [[this.fw.hazeMat,.07],[this.water.material,.05]] as [THREE.ShaderMaterial,number][])this.lights.forEach(({l},i)=>{m.uniforms.uL.value[i].set(l.position.x,l.position.y,l.position.z,l.intensity*k);m.uniforms.uC.value[i].copy(l.color)})
     const wantLift=this.rec||document.body.classList.contains('quiet')?0:1;this.lift+=((this.rec?0:wantLift)-this.lift)*(this.rec?1:.03)
-    const W=this.rec?720:innerWidth,H=this.rec?1280:innerHeight,px=this.lift*(tall?Math.min(190,H*.21):Math.min(150,H*.17));this.cam.setViewOffset(W,H,0,px,W,H)
+    const W=this.rec?720:innerWidth,H=this.rec?1280:innerHeight,px=this.lift*Math.max(0,Math.min(H*.3,tall?this.dock+84-H*.2:this.dock+48-H*.04));this.cam.setViewOffset(W,H,0,px,W,H)
     this.water.material.uniforms.t.value=now%1000;this.fw.update(now);this.comp.render();this.after?.()}}

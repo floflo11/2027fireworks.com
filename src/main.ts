@@ -13,7 +13,7 @@ const world=new World($<HTMLCanvasElement>('#sky')),sound=new Sound(),music=new 
 const base=Date.now();let skew=0;const now=()=>Date.now()+skew,sec=(ms:number)=>(ms-base)/1000
 // ?midnight=20 rehearses midnight 20 seconds from now, on this screen only
 const rehearse=params.get('midnight'),t0=rehearse!==null?base+Math.max(1,+rehearse||20)*1000:midnight(city)
-let noteT=0;const note=(s:string)=>{$('#note').textContent=s;$('#note').classList.add('on');clearTimeout(noteT);noteT=window.setTimeout(()=>$('#note').classList.remove('on'),3600)}
+let noteT=0;const note=(s:string)=>{$('#note').textContent=s;if($<HTMLDialogElement>('#plan').open)$('#tip').textContent=s;$('#note').classList.add('on');clearTimeout(noteT);noteT=window.setTimeout(()=>$('#note').classList.remove('on'),3600)}
 net.onNote=(s,back)=>{note(s);const b=$<HTMLInputElement>('#msg');if(back&&!b.value)b.value=back}
 
 // ---- the firework on the pad ----
@@ -64,17 +64,20 @@ world.onBurst=b=>{sound.boom(b.pos.x,b.size,b.kind,b.pos.y,b.pos.z);music.duck()
 {const fire=world.fw.fire.bind(world.fw);world.fw.fire=(r,at,t,first)=>{const ok=fire(r,at,t,first);if(ok)sound.launch(Fireworks.place(r).x,at-t);return ok}} // every path to the sky gets a lift-off
 for(const e of ['pointerup','keydown'])addEventListener(e,()=>sound.wake(),{once:true,capture:true}) // browsers allow sound only after a first touch
 
-// ---- chat: messages fly across the bottom of the sky. Always written as text, never as markup ----
+// ---- chat: messages pass through one strip below the scene, so they never cover a city. Always written as text, never as markup ----
 const log=$('#lines'),flow=$('#flow'),still=matchMedia('(prefers-reduced-motion: reduce)').matches
 const drop=(u:string)=>{queue=queue.filter(l=>l.u!==u);document.querySelectorAll<HTMLElement>(`[data-u="${CSS.escape(u)}"]`).forEach(e=>e.remove())}
 let queue:Line[]=[],free:number[]=[]
-/** Lanes sit just above the controls, wherever those are on this screen. */
-const floor=()=>Math.min(...['#bench'].map(s=>$(s).getBoundingClientRect().top),innerHeight-20)
-function fly(){if(document.hidden)return;const t=performance.now(),lanes=world.small||innerWidth<700?3:4;let i=0
+/** The scene, the chat strip and notes all sit above the controls. Not measured while the pad is away in the plan panel. */
+const dock=()=>{if($<HTMLDialogElement>('#plan').open)return;world.dock=innerHeight-$('#bench').getBoundingClientRect().top;document.body.style.setProperty('--dock',world.dock+'px')}
+addEventListener('resize',dock);new ResizeObserver(dock).observe($('#bench'));dock()
+/** The strip sits just above the controls, wherever those are on this screen. */
+const floor=()=>$('#bench').getBoundingClientRect().top
+function fly(){if(document.hidden)return;const t=performance.now(),lanes=1;let i=0
   while(queue.length&&(i=Array.from({length:lanes},(_,k)=>k).find(k=>(free[k]??0)<=t)??-1)>=0){
     const l=queue.shift()!,b=document.createElement('button'),name=document.createElement('b'),mine=l.u===net.me,n=l.n||'Someone';b.type='button';b.tabIndex=-1;b.dataset.u=l.u;name.textContent=n;if(l.bot){const i=document.createElement('i');i.textContent='bot';name.append(i)}b.append(name,l.x)
     if(mine)b.className='me';else{b.title=l.bot?'Hide the host bot':`Hide and report ${n}`;b.onclick=()=>hide(l.u,n)}
-    b.style.top=floor()-46-i*38+'px';flow.append(b);const w=b.offsetWidth,W=innerWidth,v=W<700?82:135
+    b.style.top=floor()-42-i*38+'px';flow.append(b);const w=b.offsetWidth,W=innerWidth,v=(W<700?82:135)*(queue.length>8?2:queue.length>2?1.5:1)
     const a=still?b.animate([{opacity:0,transform:`translateX(${Math.max(8,(W-w)/2)}px)`},{opacity:1,transform:`translateX(${Math.max(8,(W-w)/2)}px)`,offset:.1},{opacity:1,transform:`translateX(${Math.max(8,(W-w)/2)}px)`,offset:.9},{opacity:0,transform:`translateX(${Math.max(8,(W-w)/2)}px)`}],{duration:6000,fill:'both'})
       :b.animate([{transform:`translateX(${W}px)`},{transform:`translateX(${-w}px)`}],{duration:(W+w)/v*1000,fill:'both'})
     a.onfinish=()=>b.remove();b.onpointerenter=e=>{if(e.pointerType==='mouse')a.pause()};b.onpointerleave=()=>a.play();free[i]=t+(still?6200:(w+36)/v*1000)}}
@@ -91,8 +94,11 @@ $('#say').onsubmit=e=>{e.preventDefault();const b=$<HTMLInputElement>('#msg'),x=
 let beats:(Recipe|null)[]=Array(8).fill(null);try{const s=JSON.parse(store.get('sky-set-'+city.id)??'null');if(Array.isArray(s)&&s.length===8)beats=s}catch{}
 const plan=$<HTMLDialogElement>('#plan'),drawBeats=()=>{$('#beats').innerHTML=beats.map((r,i)=>`<button data-i="${i}" class="${r?'on':''}" style="${r?`--c:${COLORS[r.a].hex}`:''}" aria-label="Second ${i+1}, ${r?label(r.k):'empty'}">${r?glyph(r.k):i+1}</button>`).join('');$<HTMLButtonElement>('#commit').disabled=$<HTMLButtonElement>('#try').disabled=!beats.some(Boolean)}
 const shots=():Shot[]=>beats.flatMap((r,i)=>r?[{d:i*1000,r}]:[])
-$('#save').onclick=()=>{drawBeats();plan.showModal()}
-$('#beats').onclick=e=>{const b=(e.target as HTMLElement).closest('button');if(!b)return;const i=+b.dataset.i!;beats[i]=beats[i]?null:design(Math.round((i%2?1:-1)*(15+(i*23)%50)),45+(i*17)%45,60);store.set('sky-set-'+city.id,JSON.stringify(beats));drawBeats()}
+// The pad and pickers move into the panel while it's open, so each second can get its own firework
+$('#save').onclick=()=>{drawBeats();$('#tip').textContent='';$('#mix').append($('#pad'),$('#tools'));plan.showModal()}
+plan.addEventListener('close',()=>$('#bench').prepend($('#pad'),$('#tools')))
+const same=(a:Recipe,b:Recipe)=>a.k===b.k&&a.a===b.a&&a.b===b.b&&a.w===b.w&&JSON.stringify(a.p)===JSON.stringify(b.p)
+$('#beats').onclick=e=>{const b=(e.target as HTMLElement).closest('button');if(!b)return;const i=+b.dataset.i!,old=beats[i],r=design(Math.round((i%2?1:-1)*(15+(i*23)%50)),45+(i*17)%45,60);if(!r&&!old)return;$('#tip').textContent='';beats[i]=r&&!(old&&same(old,r))?r:null;store.set('sky-set-'+city.id,JSON.stringify(beats));drawBeats()}
 $('#try').onclick=()=>{sound.wake();plan.close();const t=now()+RISE+300;for(const s of shots())setTimeout(()=>world.fw.fire(s.r,sec(t+s.d),sec(now())),s.d)}
 $('#commit').onclick=()=>{plan.close();if(net.set(shots())){store.set('sky-room-'+city.id,String(net.room));remind(`You're in ${city.name}'s midnight show. `)}else note('You\'re offline. Your set is saved here, so try again once you\'re connected.')}
 const remind=bell(city,t0,()=>net.room)
