@@ -2,21 +2,21 @@
 
 # 🎆 2027fireworks.com
 
-**New Year's Eve, under one shared sky.**<br>
-Pick a city. Draw a firework. Launch it, and everyone there sees it at the same moment.
+We're making tiny cities and setting off fireworks over them together for the new year.<br>
+It's open source, and anyone can add a city or draw a firework.
 
 <a href="https://2027fireworks.com"><img src=".github/media/film.gif" width="400" alt="Fireworks over miniature Tokyo, Paris, New York, Cairo and Sydney, then a hand-drawn cat bursts over Hong Kong, and 2027 lights up above a snowy Great Wall"></a>
 
-[![Watch it live](https://img.shields.io/badge/Watch_it_live-2027fireworks.com-e0a548?style=for-the-badge)](https://2027fireworks.com)
-[![Add your city](https://img.shields.io/badge/Add_your_city-read_the_guide-e0708e?style=for-the-badge)](CONTRIBUTING.md#add-a-city)
+[![Open the site](https://img.shields.io/badge/open_it-2027fireworks.com-e0a548?style=for-the-badge)](https://2027fireworks.com)
+[![How to add something](https://img.shields.io/badge/add_something-how_to-e0708e?style=for-the-badge)](CONTRIBUTING.md#add-a-city)
 
-Free, in your browser, no sign-up. 21 cities so far, and **yours could be next**.
+21 cities so far.
 
 </div>
 
 ## 🏙️ The cities
 
-Tap one to step under its sky. When midnight reaches it, the countdown and the show begin.
+Click one to go there. Whoever is in the same city shares the same sky, so if you launch something, they see it too. At midnight local time there's a countdown and a show.
 
 <table>
 <tr>
@@ -58,15 +58,15 @@ Tap one to step under its sky. When midnight reaches it, the countdown and the s
 
 ## ✨ Add your city or your firework
 
-If yours is accepted, your name goes on it, here and on the site: **City by @you**.
+This is a group project, so please join in. It doesn't have to be polished. If we add yours, we'll credit you here and on the site.
 
 | | What you need | How |
 |---|---|---|
-| 🎇 **A firework** | Five minutes, no code | [Draw it on the site](https://2027fireworks.com/?design), press **Copy design**, and paste it into [this form](../../issues/new?template=firework.yml). Accepted designs greet new arrivals. |
+| 🎇 **A firework** | No code, just draw | [Draw it on the site](https://2027fireworks.com/?design), press **Copy design**, and paste it into [this form](../../issues/new?template=firework.yml). The ones we add go off when someone new arrives. |
 | 🏛️ **A city** | Blender and some Python | Start from [the template](blender/template.py) and follow [the guide](CONTRIBUTING.md#add-a-city). |
-| 💡 **An idea** | One sentence | [Ask for a city](../../issues/new?template=city.yml), and someone else may build it. |
+| 💡 **An idea** | One sentence | [Tell us which city](../../issues/new?template=city.yml), and maybe someone will build it. |
 
-**Still missing. Is one of these yours?**
+Some places nobody has made yet:
 
 [🇹🇭 Bangkok](../../issues/new?template=city.yml&title=City%3A+Bangkok) &nbsp; [🇳🇬 Lagos](../../issues/new?template=city.yml&title=City%3A+Lagos) &nbsp; [🇲🇽 Mexico City](../../issues/new?template=city.yml&title=City%3A+Mexico+City) &nbsp; [🇩🇪 Berlin](../../issues/new?template=city.yml&title=City%3A+Berlin) &nbsp; [🇪🇸 Barcelona](../../issues/new?template=city.yml&title=City%3A+Barcelona) &nbsp; [🇬🇷 Athens](../../issues/new?template=city.yml&title=City%3A+Athens) &nbsp; [🇿🇦 Cape Town](../../issues/new?template=city.yml&title=City%3A+Cape+Town) &nbsp; [🇰🇪 Nairobi](../../issues/new?template=city.yml&title=City%3A+Nairobi) &nbsp; [🇮🇩 Jakarta](../../issues/new?template=city.yml&title=City%3A+Jakarta) &nbsp; [🇵🇭 Manila](../../issues/new?template=city.yml&title=City%3A+Manila) &nbsp; [🇦🇷 Buenos Aires](../../issues/new?template=city.yml&title=City%3A+Buenos+Aires) &nbsp; [🌺 Honolulu](../../issues/new?template=city.yml&title=City%3A+Honolulu)
 

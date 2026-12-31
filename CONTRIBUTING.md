@@ -1,6 +1,6 @@
 # Add something to the sky
 
-Accepted cities and fireworks carry your name on the site. By sending one you confirm it is your own work and agree to share it under the [MIT licence](LICENSE).
+Thanks for joining in! We'll credit you on the site for anything we add. If you get stuck, open a pull request anyway and say where, and we'll sort it out together. Please only send your own work. It will be shared under the [MIT licence](LICENSE).
 
 ## Add a firework
 

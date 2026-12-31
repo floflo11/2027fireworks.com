@@ -50,3 +50,5 @@ body.soon #clock{font-size:clamp(30px,4.6vw,56px)}
 @media(max-width:600px){#bench{grid-template-columns:112px 1fr;gap:9px 13px}#pad{width:112px;grid-row:1}#acts{grid-column:1/-1}#kinds{grid-template-columns:repeat(4,1fr)}#kinds button{padding:2px 0}#kinds svg{width:22px;height:22px}#colors button{width:26px;height:30px}#colors i{width:16px;height:16px}#colors .a i{width:25px;height:25px}#colors .b i{width:19px;height:19px}#tools{gap:6px}#acts #launch,#acts #save{height:52px}#acts #save{padding:0 12px}#name{flex-basis:104px}
  nav{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 258px);gap:12px;left:16px;right:auto;font-size:14px}nav button{font-size:14px}#note{bottom:310px}#state{font-size:16px}}
 @media(prefers-reduced-motion:reduce){body:not(.lit) #launch{animation:none}}
+
+#brand{font:400 clamp(21px,2.3vw,28px)/1 Federo,serif;color:var(--lamp);margin:0 0 9px}

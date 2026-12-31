@@ -60,7 +60,9 @@ function hide(u:string,n:string){if(u==='host'){if(confirm('Hide the host bot?')
 function pinName(r:Recipe,n:string,u:string,wait:number){setTimeout(()=>{const box=$('#names');if(document.hidden||box.childElementCount>7)return;const p=world.project(Fireworks.place(r)),b=document.createElement('button');b.tabIndex=-1;b.textContent=n;b.style.left=Math.max(40,Math.min(innerWidth-40,p.x))+'px';b.style.top=p.y+14+'px'
   if(u&&u!==net.me){b.title='Hide this person';b.onclick=()=>hide(u,n)}
   b.onanimationend=()=>b.remove();box.append(b)},wait)}
-world.onBurst=b=>{sound.boom(b.pos.x,b.size,b.kind);music.duck()}
+world.onBurst=b=>{sound.boom(b.pos.x,b.size,b.kind,b.pos.y,b.pos.z);music.duck()}
+{const fire=world.fw.fire.bind(world.fw);world.fw.fire=(r,at,t,first)=>{const ok=fire(r,at,t,first);if(ok)sound.launch(Fireworks.place(r).x,at-t);return ok}} // every path to the sky gets a lift-off
+for(const e of ['pointerup','keydown'])addEventListener(e,()=>sound.wake(),{once:true,capture:true}) // browsers allow sound only after a first touch
 
 // ---- chat: messages fly across the bottom of the sky. Always written as text, never as markup ----
 const log=$('#lines'),flow=$('#flow'),still=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -130,7 +132,7 @@ let seen=now()+RISE-2500,clock=''
 const flakes=city.snow?snow():null;if(flakes)world.scene.add(flakes.o)
 function frame(){requestAnimationFrame(frame);skew+=(net.offset-skew)*(Math.abs(net.offset-skew)>1500?1:.02)
   const t=now(),to=t+RISE+80;seen=Math.max(seen,t-1500);if(to>seen){for(const c of cues(city.id,t0,[...net.sets.values()].filter(s=>!hidden.has(s.u)),seen,to)){world.fw.fire(c.r,sec(c.at),sec(t));if(c.n&&c.at>t)pinName(c.r,c.n,c.u!,c.at-t)}seen=to}
-  {const s=showStart(t,t0),d=s-t;let h=t<t0?(d<=11e3?`<b>${Math.max(1,Math.ceil(d/1000))}</b>`:'Midnight in '+left(d).replace(/\d/g,'<b>$&</b>')):t<s+SHOW_MS&&t>=s?city.hello:'Next show in '+left(d).replace(/\d/g,'<b>$&</b>');if(h!==clock)$('#clock').innerHTML=clock=h
+  {const s=showStart(t,t0),d=s-t;sound.count(d);let h=t<t0?(d<=11e3?`<b>${Math.max(1,Math.ceil(d/1000))}</b>`:'Midnight in '+left(d).replace(/\d/g,'<b>$&</b>')):t<s+SHOW_MS&&t>=s?city.hello:'Next show in '+left(d).replace(/\d/g,'<b>$&</b>');if(h!==clock)$('#clock').innerHTML=clock=h
     document.body.classList.toggle('quiet',t>s-11e3&&t<s+9e3);document.body.classList.toggle('soon',d>0&&d<600e3&&t<t0);music.tick((t0-t)/1000,t>s-12e3&&t<s+SHOW_MS);around(t)}
   flakes?.tick(sec(t));world.render(sec(t))}
 choose('peony');swatch();document.fonts.load('40px Federo').then(()=>paint())
