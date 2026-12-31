@@ -8,6 +8,7 @@ export const CITIES:City[]=[
   {id:'seoul',name:'Seoul',tz:'Asia/Seoul',off:9,tray:800,ready:true,hello:'새해 복 많이 받으세요'},
   {id:'shanghai',name:'Shanghai',tz:'Asia/Shanghai',off:8,tray:830,ready:true,hello:'新年快乐'},
   {id:'beijing',name:'Beijing',tz:'Asia/Shanghai',off:8,tray:150,ready:true,hello:'新年快乐',snow:true,by:'floflo11'},
+  {id:'chongqing',name:'Chongqing',tz:'Asia/Shanghai',off:8,tray:680,ready:true,hello:'新年快乐'},
   {id:'hongkong',name:'Hong Kong',tz:'Asia/Hong_Kong',off:8,tray:800,ready:true,hello:'新年快樂'},
   {id:'taipei',name:'Taipei',tz:'Asia/Taipei',off:8,tray:690,ready:true,hello:'新年快樂'},
   {id:'singapore',name:'Singapore',tz:'Asia/Singapore',off:8,tray:470,ready:true,hello:'Happy New Year'},

@@ -14,6 +14,7 @@ export const ANIMALS:Record<string,string[]>={
   auckland:['Kiwi','Kea','Tui','Kakapo','Penguin','Dolphin','Lamb','Fantail'],
   seoul:['Tiger','Magpie','Jindo','Sapsali','Rabbit','Sika Deer','Crane','Otter'],
   taipei:['Black Bear','Bulbul','Sika Deer','Pangolin','Butterfly','Civet','Firefly','Macaque'],
+  chongqing:['Red Panda','Panda','Langur','Pheasant','Sturgeon','Takin','Magpie','Golden Cat'],
   hongkong:['Dolphin','Egret','Songbird','Goldfish','Porcupine','Gecko','Black Kite','Tree Frog'],
   singapore:['Otter','Merlion','Hornbill','Sunbird','Colugo','Mousedeer','Tapir','Oriole'],
   mumbai:['Peacock','Elephant','Flamingo','Tiger','Mongoose','Parakeet','Leopard','Chital'],

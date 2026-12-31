@@ -4,7 +4,7 @@ export const W=360,H=152
 export const xy=(lat:number,lon:number)=>({x:lon+180,y:(76-lat)*1.2})
 /** Latitude, longitude and which side of the dot the name sits on. */
 export const SPOTS:Record<string,[number,number,'l'|'r'|'t'|'b']>={
-  auckland:[-36.8,174.8,'l'],sydney:[-33.9,151.2,'l'],tokyo:[35.7,139.7,'r'],seoul:[37.6,127,'t'],shanghai:[31.2,121.5,'l'],beijing:[39.9,116.4,'l'],hongkong:[22.3,114.2,'l'],taipei:[25,121.6,'r'],singapore:[1.35,103.8,'r'],
+  auckland:[-36.8,174.8,'l'],sydney:[-33.9,151.2,'l'],tokyo:[35.7,139.7,'r'],seoul:[37.6,127,'t'],shanghai:[31.2,121.5,'r'],beijing:[39.9,116.4,'l'],chongqing:[29.6,106.6,'l'],hongkong:[22.3,114.2,'b'],taipei:[25,121.6,'r'],singapore:[1.35,103.8,'r'],
   mumbai:[19.1,72.9,'l'],dubai:[25.2,55.3,'r'],istanbul:[41,29,'r'],cairo:[30,31.2,'b'],paris:[48.9,2.4,'r'],rome:[41.9,12.5,'l'],london:[51.5,-.1,'l'],rio:[-22.9,-43.2,'r'],
   newyork:[40.7,-74,'r'],toronto:[43.7,-79.4,'t'],chicago:[41.9,-87.6,'l'],sanfrancisco:[37.8,-122.4,'l']}
 const R=Math.PI/180

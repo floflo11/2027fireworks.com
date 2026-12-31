@@ -10,7 +10,7 @@ It's open source, and anyone can add a city or draw a firework.
 [![Open the site](https://img.shields.io/badge/open_it-2027fireworks.com-e0a548?style=for-the-badge)](https://2027fireworks.com)
 [![How to add something](https://img.shields.io/badge/add_something-how_to-e0708e?style=for-the-badge)](CONTRIBUTING.md#add-a-city)
 
-21 cities so far.
+22 cities so far.
 
 </div>
 
@@ -30,28 +30,31 @@ Click one to go there. Whoever is in the same city shares the same sky, so if yo
 <td align="center" width="33%"><a href="https://2027fireworks.com/beijing"><img src="previews/gallery/beijing.jpg" alt="Beijing under fireworks"></a><br><b><a href="https://2027fireworks.com/beijing">Beijing</a></b><br>by <a href="https://github.com/floflo11">@floflo11</a></td>
 </tr>
 <tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/chongqing"><img src="previews/gallery/chongqing.jpg" alt="Chongqing under fireworks"></a><br><b><a href="https://2027fireworks.com/chongqing">Chongqing</a></b></td>
 <td align="center" width="33%"><a href="https://2027fireworks.com/hongkong"><img src="previews/gallery/hongkong.jpg" alt="Hong Kong under fireworks"></a><br><b><a href="https://2027fireworks.com/hongkong">Hong Kong</a></b></td>
 <td align="center" width="33%"><a href="https://2027fireworks.com/taipei"><img src="previews/gallery/taipei.jpg" alt="Taipei under fireworks"></a><br><b><a href="https://2027fireworks.com/taipei">Taipei</a></b></td>
-<td align="center" width="33%"><a href="https://2027fireworks.com/singapore"><img src="previews/gallery/singapore.jpg" alt="Singapore under fireworks"></a><br><b><a href="https://2027fireworks.com/singapore">Singapore</a></b></td>
 </tr>
 <tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/singapore"><img src="previews/gallery/singapore.jpg" alt="Singapore under fireworks"></a><br><b><a href="https://2027fireworks.com/singapore">Singapore</a></b></td>
 <td align="center" width="33%"><a href="https://2027fireworks.com/mumbai"><img src="previews/gallery/mumbai.jpg" alt="Mumbai under fireworks"></a><br><b><a href="https://2027fireworks.com/mumbai">Mumbai</a></b></td>
 <td align="center" width="33%"><a href="https://2027fireworks.com/dubai"><img src="previews/gallery/dubai.jpg" alt="Dubai under fireworks"></a><br><b><a href="https://2027fireworks.com/dubai">Dubai</a></b></td>
-<td align="center" width="33%"><a href="https://2027fireworks.com/istanbul"><img src="previews/gallery/istanbul.jpg" alt="Istanbul under fireworks"></a><br><b><a href="https://2027fireworks.com/istanbul">Istanbul</a></b></td>
 </tr>
 <tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/istanbul"><img src="previews/gallery/istanbul.jpg" alt="Istanbul under fireworks"></a><br><b><a href="https://2027fireworks.com/istanbul">Istanbul</a></b></td>
 <td align="center" width="33%"><a href="https://2027fireworks.com/cairo"><img src="previews/gallery/cairo.jpg" alt="Cairo under fireworks"></a><br><b><a href="https://2027fireworks.com/cairo">Cairo</a></b></td>
 <td align="center" width="33%"><a href="https://2027fireworks.com/paris"><img src="previews/gallery/paris.jpg" alt="Paris under fireworks"></a><br><b><a href="https://2027fireworks.com/paris">Paris</a></b></td>
-<td align="center" width="33%"><a href="https://2027fireworks.com/rome"><img src="previews/gallery/rome.jpg" alt="Rome under fireworks"></a><br><b><a href="https://2027fireworks.com/rome">Rome</a></b></td>
 </tr>
 <tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/rome"><img src="previews/gallery/rome.jpg" alt="Rome under fireworks"></a><br><b><a href="https://2027fireworks.com/rome">Rome</a></b></td>
 <td align="center" width="33%"><a href="https://2027fireworks.com/london"><img src="previews/gallery/london.jpg" alt="London under fireworks"></a><br><b><a href="https://2027fireworks.com/london">London</a></b></td>
 <td align="center" width="33%"><a href="https://2027fireworks.com/rio"><img src="previews/gallery/rio.jpg" alt="Rio de Janeiro under fireworks"></a><br><b><a href="https://2027fireworks.com/rio">Rio de Janeiro</a></b></td>
-<td align="center" width="33%"><a href="https://2027fireworks.com/newyork"><img src="previews/gallery/newyork.jpg" alt="New York under fireworks"></a><br><b><a href="https://2027fireworks.com/newyork">New York</a></b></td>
 </tr>
 <tr>
+<td align="center" width="33%"><a href="https://2027fireworks.com/newyork"><img src="previews/gallery/newyork.jpg" alt="New York under fireworks"></a><br><b><a href="https://2027fireworks.com/newyork">New York</a></b></td>
 <td align="center" width="33%"><a href="https://2027fireworks.com/toronto"><img src="previews/gallery/toronto.jpg" alt="Toronto under fireworks"></a><br><b><a href="https://2027fireworks.com/toronto">Toronto</a></b></td>
 <td align="center" width="33%"><a href="https://2027fireworks.com/chicago"><img src="previews/gallery/chicago.jpg" alt="Chicago under fireworks"></a><br><b><a href="https://2027fireworks.com/chicago">Chicago</a></b></td>
+</tr>
+<tr>
 <td align="center" width="33%"><a href="https://2027fireworks.com/sanfrancisco"><img src="previews/gallery/sanfrancisco.jpg" alt="San Francisco under fireworks"></a><br><b><a href="https://2027fireworks.com/sanfrancisco">San Francisco</a></b></td>
 </tr>
 </table>
