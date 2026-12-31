@@ -1,4 +1,4 @@
-# One Sky 2027
+# 2027fireworks.com
 
 Miniature cities, one shared sky each, and a countdown to midnight on New Year's Eve. Everyone looking at a city sees the same fireworks at the same moment, and anyone can launch their own.
 

@@ -5,7 +5,7 @@ const $=<T extends HTMLElement>(s:string)=>document.querySelector(s) as T, param
 const store={get:(k:string)=>{try{return localStorage.getItem(k)}catch{return null}},set:(k:string,v:string)=>{try{localStorage.setItem(k,v)}catch{}}}
 const city=CITIES.find(c=>c.ready&&c.id===location.pathname.slice(1))??guess(-new Date().getTimezoneOffset()/60,Intl.DateTimeFormat().resolvedOptions().timeZone)
 const roomArg=params.has('sky')?Math.min(9999,Math.max(0,parseInt(params.get('sky')!)||0)):+(store.get('sky-room-'+city.id)??NaN)>=0?+store.get('sky-room-'+city.id)!:undefined
-history.replaceState(null,'',`/${city.id}${location.search}`);document.title=`${city.name}, One Sky 2027`
+history.replaceState(null,'',`/${city.id}${location.search}`);document.title=`${city.name}, 2027fireworks.com`
 const nameBox=$<HTMLInputElement>('#name');nameBox.value=store.get('sky-name')??'';nameBox.onchange=()=>store.set('sky-name',nameBox.value)
 const cute=cuteName(city.id,myId());nameBox.placeholder=cute
 const myName=()=>cleanText(nameBox.value,18)||cute
@@ -102,7 +102,7 @@ const left=(ms:number)=>{const s=Math.max(0,Math.ceil(ms/1000));return[s/3600|0,
 $('#city').textContent=city.name
 $('#city').onclick=$('#map').onclick=worldMap(list,CITIES.filter(c=>c.ready),city,c=>{const d=midnight(c)-now();return{n:net.live?net.world[c.id]??0:0,when:d>0?`Midnight in ${left(d)}`:'It\'s 2027',open:d<=0}})
 const link=()=>`${location.origin}/${city.id}?sky=${Math.max(0,net.room)}`
-$('#share').onclick=async()=>{const d={title:'One Sky 2027',text:`Launch a firework with me over ${city.name}.`,url:link()};try{if(navigator.share&&world.small)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);note('Link copied. It opens this same sky.')}}catch(e:any){if(e.name!=='AbortError')note(d.url)}}
+$('#share').onclick=async()=>{const d={title:'2027fireworks.com',text:`Launch a firework with me over ${city.name}.`,url:link()};try{if(navigator.share&&world.small)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);note('Link copied. It opens this same sky.')}}catch(e:any){if(e.name!=='AbortError')note(d.url)}}
 let clipFile:File|null=null
 $('#clip').onclick=async()=>{const b=$<HTMLButtonElement>('#clip')
   if(clipFile){const f=clipFile;clipFile=null;b.textContent='Save a clip';if(world.small&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:`${city.name}, 2027. ${link()}`});return}catch(e:any){if(e.name==='AbortError')return}}

@@ -19,5 +19,5 @@ export function bell(c:City,t0:number,room:()=>number){
     $('#when').textContent=`${lead}Midnight in ${c.name} is ${m.toLocaleString(undefined,{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}, your time.`
     ring.hidden=!can||gone;if(!can)out.textContent=apple?'For notifications on iPhone, tap Share, then Add to Home Screen, and open it from there. Or add it to your calendar:':'Add it to your calendar and we\'ll see you there:'
     $<HTMLAnchorElement>('#ical').href=`/remind/${c.id}.ics?sky=${sky}`
-    $<HTMLAnchorElement>('#gcal').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:`Midnight in ${c.name}: One Sky 2027`,dates:`${z(t0-EARLY)}/${z(t0+EARLY)}`,details:`The countdown starts now. ${location.origin}/${c.id}?sky=${sky}`})
+    $<HTMLAnchorElement>('#gcal').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:`Midnight in ${c.name}: 2027fireworks.com`,dates:`${z(t0-EARLY)}/${z(t0+EARLY)}`,details:`The countdown starts now. ${location.origin}/${c.id}?sky=${sky}`})
     dlg.showModal()}}
