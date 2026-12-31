@@ -4,6 +4,7 @@ import {COLORS,KINDS,RISE,MAX_POINTS,cleanText,type Kind,type Recipe,type Shot} 
 const $=<T extends HTMLElement>(s:string)=>document.querySelector(s) as T, params=new URLSearchParams(location.search)
 const store={get:(k:string)=>{try{return localStorage.getItem(k)}catch{return null}},set:(k:string,v:string)=>{try{localStorage.setItem(k,v)}catch{}}}
 const card=opened() // set when the page was opened from a friend's card
+let hush=card?Infinity:0 // until then nobody else's fireworks go up here, so a card's drawing has the sky to itself, even in the middle of a show
 const city=CITIES.find(c=>c.ready&&c.id===(card?.city??location.pathname.slice(1)))??guess(-new Date().getTimezoneOffset()/60,Intl.DateTimeFormat().resolvedOptions().timeZone)
 const roomArg=card?card.sky:params.has('sky')?Math.min(9999,Math.max(0,parseInt(params.get('sky')!)||0)):+(store.get('sky-room-'+city.id)??NaN)>=0?+store.get('sky-room-'+city.id)!:undefined
 if(!card)history.replaceState(null,'',`/${city.id}${location.search}`);document.title=`${city.name}, 2027fireworks.com`
@@ -55,7 +56,7 @@ sky.onpointermove=e=>{if(!hold)return;if(Math.hypot(e.clientX-hold.x,e.clientY-h
 sky.onpointerup=()=>{if(hold&&!hold.drag){const p=world.aim(hold.x,hold.y);launch(p.x,p.h,Math.min(100,45+(performance.now()-hold.t-150)/14|0))}hold=null};sky.onpointercancel=()=>hold=null
 addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('#launch').click()}})
 const hidden=new Set<string>((store.get('sky-hidden')??'').split(',').filter(Boolean)),tag=new Map<number,{n:string;u:string}>()
-net.onGo=m=>{if(hidden.has(m.u))return;const t=now(),when=Math.max(m.at,t+RISE*.6);const shown=world.fw.fire(m.r,sec(when),sec(t),m.u===net.me);if(!shown)return;const n=m.n||(m.u===net.me?'You':'');if(n){tag.set(m.r.s,{n,u:m.u});pinName(m.r,n,m.u,when-t)}}
+net.onGo=m=>{if(hidden.has(m.u)||now()<hush&&(m.u!==net.me||m.n?.startsWith('Welcome')))return;const t=now(),when=Math.max(m.at,t+RISE*.6);const shown=world.fw.fire(m.r,sec(when),sec(t),m.u===net.me);if(!shown)return;const n=m.n||(m.u===net.me?'You':'');if(n){tag.set(m.r.s,{n,u:m.u});pinName(m.r,n,m.u,when-t)}}
 function hide(u:string,n:string){if(u==='host'){if(confirm('Hide the host bot?')){hidden.add(u);store.set('sky-hidden',[...hidden].slice(-200).join());drop(u);note('The host bot is hidden.')}return}
   if(!confirm(`Hide and report ${n}? You won't see their messages or fireworks again.`))return
   hidden.add(u);store.set('sky-hidden',[...hidden].slice(-200).join());net.send({t:'rep',u});drop(u);note(`${n} is hidden.`)}
@@ -148,9 +149,12 @@ write.onsubmit=async e=>{e.preventDefault();$('#write .tip').textContent='';if(w
   }catch(e:any){note(e instanceof TypeError?'You\'re offline. Try again in a moment.':e.message)}finally{make.disabled=false;make.textContent='Make the card'}}
 /** Opening a card: the tap also wakes the sound. The friend's firework goes off under their name, then once more for everyone in this sky. */
 function gift(c:CardData){const g=$<HTMLDialogElement>('#gift'),name=c.from||'A friend';$('#gift h2').textContent=`Happy New Year${c.to?`, ${c.to}`:''}!`;$('#words').textContent=c.x;$('#who').textContent=`${name} made you a firework over ${city.name}.`;g.showModal()
-  let lit=false;$('#light').onclick=()=>g.close();g.addEventListener('close',()=>{if(lit)return;lit=true;sound.wake();const fire=(r:Recipe,theirs=false)=>{r={...r,h:46,s:Math.random()*1e9|0};if(theirs)pinName(r,name,'',RISE);if(theirs||!net.go(r))world.fw.fire(r,sec(now()+RISE),sec(now()))}
-    fire(c.r,true);const side:[number,number,number,Kind][]=[[1500,-52,38,'willow'],[2100,52,44,'peony'],[3000,-20,80,'palm'],[3700,30,82,'peony']];for(const [d,x,h,k] of side)setTimeout(()=>world.fw.fire({k,a:d%2000>999?c.r.a:c.r.b,b:c.r.b,x,h,z:55,s:Math.random()*1e9|0},sec(now()+RISE),sec(now())),d);setTimeout(()=>fire(c.r),5200)
-    setTimeout(()=>{const b=$('#reply');b.textContent=c.from?`Send ${c.from} one back`:'Send one back';b.hidden=false;b.onclick=()=>{b.hidden=true;compose(c.from)}},6500)})}
+  let lit=false;$('#light').onclick=()=>g.close();g.addEventListener('close',()=>{if(lit)return;lit=true;sound.wake();const fire=(r:Recipe,theirs=false)=>{r={...r,h:46,s:Math.random()*1e9|0};if(theirs)pinName({...r,h:4},name,'',RISE);if(theirs||!net.go(r))world.fw.fire(r,sec(now()+RISE),sec(now()))}
+    hush=now()+5200
+    // the drawing opens twice, two layers thick, before anything else joins in
+    const again=()=>world.fw.fire({...c.r,h:46,s:Math.random()*1e9|0},sec(now()+RISE),sec(now()+RISE));fire(c.r,true);again();setTimeout(()=>{again();again()},2000)
+    const side:[number,number,number,Kind][]=[[4300,-52,38,'willow'],[4900,52,44,'peony'],[5700,-20,80,'palm'],[6400,30,82,'peony']];for(const [d,x,h,k] of side)setTimeout(()=>world.fw.fire({k,a:d%2000>999?c.r.a:c.r.b,b:c.r.b,x,h,z:55,s:Math.random()*1e9|0},sec(now()+RISE),sec(now())),d);setTimeout(()=>fire(c.r),8200)
+    setTimeout(()=>{const b=$('#reply');b.textContent=c.from?`Send ${c.from} one back`:'Send one back';b.hidden=false;b.onclick=()=>{b.hidden=true;compose(c.from)}},7500)})}
 
 // ---- the next midnight somewhere else ----
 const next=$('#next');let nextId='',nextText=''
@@ -170,7 +174,7 @@ const flakes=city.snow?snow():null;if(flakes)world.scene.add(flakes.o)
 const myself=()=>cleanText(nameBox.value,18)||card?.to||''
 const greet=()=>{const n=myself(),e=document.createElement('i');e.textContent=n;return city.hello+(n?', '+e.innerHTML:'')}
 function frame(){requestAnimationFrame(frame);skew+=(net.offset-skew)*(Math.abs(net.offset-skew)>1500?1:.02)
-  const t=now(),to=t+RISE+80;seen=Math.max(seen,t-1500);if(to>seen){for(const c of cues(city.id,t0,[...net.sets.values()].filter(s=>!hidden.has(s.u)),seen,to,net.me)){world.fw.fire(c.r,sec(c.at),sec(t));if(c.n&&c.at>t)pinName(c.r,c.n,c.u!,c.at-t)}
+  const t=now(),to=t+RISE+80;seen=Math.max(seen,t-1500);if(to>seen){for(const c of cues(city.id,t0,[...net.sets.values()].filter(s=>!hidden.has(s.u)),seen,to,net.me)){if(t<hush)continue;world.fw.fire(c.r,sec(c.at),sec(t));if(c.n&&c.at>t)pinName(c.r,c.n,c.u!,c.at-t)}
     // then, on this screen only, the sky says your name
     const p=showStart(to,t0)+5600,n=myself();if(n&&p>seen&&p<=to)world.fw.fire({k:'word',w:n,a:6,b:2,x:0,h:64,z:80,s:1},sec(p),sec(t));seen=to}
   {const s=showStart(t,t0),d=s-t;sound.count(d);let h=t<t0?(d<=11e3?`<b>${Math.max(1,Math.ceil(d/1000))}</b>`:'Midnight in '+left(d).replace(/\d/g,'<b>$&</b>')):t<s+SHOW_MS&&t>=s?greet():'Next show in '+left(d).replace(/\d/g,'<b>$&</b>');if(h!==clock)$('#clock').innerHTML=clock=h
