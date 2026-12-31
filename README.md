@@ -98,6 +98,8 @@ Open http://localhost:8787/sydney. To rehearse midnight 20 seconds from now, on 
 
 - A sky holds 80 people. When it fills up, the next person starts a new one.
 - A firework travels as a short recipe (shape, colours, place, seed), so every screen draws the same burst at the same time.
+- Planned fireworks play in the countdown: one at a time from thirty seconds, then everyone's together on 8, 7, 6 and so on, with bangs that race into midnight.
+- The music is "Auld Lang Syne", played live by the page (`src/music.ts`). It stops for the countdown and comes back after the bells.
 - Each city has one host animal. It is a bot, it is always labelled "bot", and it is never counted as a person.
 - Chat goes through a word filter that also blocks links and contact details. Three reports hide someone.
 - Launches are recorded with the name shown beside them, so we can make replay films of the night. Chat text is not recorded, apart from the last 20 messages kept for late arrivals.

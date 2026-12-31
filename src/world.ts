@@ -54,7 +54,8 @@ export class World{
       windows:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,color:new THREE.Color(1.15,1.15,1.15)}),bulbs:new THREE.MeshBasicMaterial({vertexColors:true,color:new THREE.Color(2.2,2.2,2.2)})}
     g.scene.traverse((o:any)=>{if(o.isMesh)o.material=mats[Object.keys(mats).find(k=>o.name.startsWith(k)||o.parent?.name.startsWith(k))??'lit']})
     if(this.city)this.scene.remove(this.city);this.city=new THREE.Group();this.city.add(g.scene);this.city.scale.setScalar(5.2/tray);this.scene.add(this.city)}
-    private burst(b:Burst){const s=this.lights[this.li++%4];s.l.position.copy(b.pos);s.l.color.copy(b.color);s.at=b.at;const gap=b.at-this.lastFlash;s.p=b.size*(b.kind==='willow'?24:30)*(gap<.36?.4:1);if(gap>=.36)this.lastFlash=b.at;this.onBurst(b)}
+    /** The barrage never lights the scene itself: many flashes a second across a whole screen can cause seizures. */
+  private burst(b:Burst){if(b.kind==='bang')return this.onBurst(b);const s=this.lights[this.li++%4];s.l.position.copy(b.pos);s.l.color.copy(b.color);s.at=b.at;const gap=b.at-this.lastFlash;s.p=b.size*(b.kind==='willow'?24:30)*(gap<.36?.4:1);if(gap>=.36)this.lastFlash=b.at;this.onBurst(b)}
   onBurst:(b:Burst)=>void=()=>{}
   turn(d:number){this.want=Math.max(-.6,Math.min(.6,this.want+d))}
   project(p:THREE.Vector3){const v=p.clone().project(this.cam);return{x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight}}

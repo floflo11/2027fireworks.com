@@ -1,5 +1,5 @@
 import {World} from './world'; import {Fireworks} from './fireworks'; import {Net,myId,type Line} from './net'; import {cuteName} from './cute'; import {Sound} from './audio'; import {record} from './clip'; import {opened,wide,tall,send,type CardData} from './card'
-import {CITIES,midnight,guess} from './cities'; import {worldMap} from './map'; import {Music} from './music'; import {bell} from './bell'; import {cues,showStart,inShow,SHOW_MS} from './show'; import {glyph,label,path} from './glyph'; import {snow} from './snow'
+import {CITIES,midnight,guess} from './cities'; import {worldMap} from './map'; import {Music} from './music'; import {bell} from './bell'; import {cues,showStart,inShow,taste,SHOW_MS} from './show'; import {glyph,label,path} from './glyph'; import {snow} from './snow'
 import {COLORS,KINDS,RISE,MAX_POINTS,cleanText,type Kind,type Recipe,type Shot} from './recipe'
 const $=<T extends HTMLElement>(s:string)=>document.querySelector(s) as T, params=new URLSearchParams(location.search)
 const store={get:(k:string)=>{try{return localStorage.getItem(k)}catch{return null}},set:(k:string,v:string)=>{try{localStorage.setItem(k,v)}catch{}}}
@@ -94,14 +94,14 @@ $('#say').onsubmit=e=>{e.preventDefault();const b=$<HTMLInputElement>('#msg'),x=
 
 // ---- your set for midnight ----
 let beats:(Recipe|null)[]=Array(8).fill(null);try{const s=JSON.parse(store.get('sky-set-'+city.id)??'null');if(Array.isArray(s)&&s.length===8)beats=s}catch{}
-const plan=$<HTMLDialogElement>('#plan'),drawBeats=()=>{$('#beats').innerHTML=beats.map((r,i)=>`<button data-i="${i}" class="${r?'on':''}" style="${r?`--c:${COLORS[r.a].hex}`:''}" aria-label="Second ${i+1}, ${r?label(r.k):'empty'}">${r?glyph(r.k):i+1}</button>`).join('');$<HTMLButtonElement>('#commit').disabled=$<HTMLButtonElement>('#try').disabled=!beats.some(Boolean)}
+const plan=$<HTMLDialogElement>('#plan'),drawBeats=()=>{$('#beats').innerHTML=beats.map((r,i)=>`<button data-i="${i}" class="${r?'on':''}" style="${r?`--c:${COLORS[r.a].hex}`:''}" aria-label="${8-i} seconds to midnight, ${r?label(r.k):'empty'}">${r?glyph(r.k)+`<small>${8-i}</small>`:8-i}</button>`).join('');$<HTMLButtonElement>('#commit').disabled=$<HTMLButtonElement>('#try').disabled=!beats.some(Boolean)}
 const shots=():Shot[]=>beats.flatMap((r,i)=>r?[{d:i*1000,r}]:[])
 // The pad and pickers move into the panel while it's open, so each second can get its own firework
 $('#save').onclick=()=>{drawBeats();$('#tip').textContent='';$('#mix').append($('#pad'),$('#tools'));plan.showModal()}
 plan.addEventListener('close',()=>$('#bench').prepend($('#pad'),$('#tools')))
 const same=(a:Recipe,b:Recipe)=>a.k===b.k&&a.a===b.a&&a.b===b.b&&a.w===b.w&&JSON.stringify(a.p)===JSON.stringify(b.p)
 $('#beats').onclick=e=>{const b=(e.target as HTMLElement).closest('button');if(!b)return;const i=+b.dataset.i!,old=beats[i],r=design(Math.round((i%2?1:-1)*(15+(i*23)%50)),45+(i*17)%45,60);if(!r&&!old)return;$('#tip').textContent='';beats[i]=r&&!(old&&same(old,r))?r:null;store.set('sky-set-'+city.id,JSON.stringify(beats));drawBeats()}
-$('#try').onclick=()=>{sound.wake();plan.close();const t=now()+RISE+300;for(const s of shots())setTimeout(()=>world.fw.fire(s.r,sec(t+s.d),sec(now())),s.d)}
+$('#try').onclick=()=>{sound.wake();plan.close();const t=now()+8000+RISE+300;for(const c of taste({u:'me',n:myName(),shots:shots()}))setTimeout(()=>world.fw.fire(c.r,sec(t+c.at),sec(now())),c.at+8000)}
 $('#commit').onclick=()=>{plan.close();if(net.set(shots())){store.set('sky-room-'+city.id,String(net.room));remind(`You're in ${city.name}'s midnight show. `)}else note('You\'re offline. Your set is saved here, so try again once you\'re connected.')}
 const remind=bell(city,t0,()=>net.room)
 $('#remind').onclick=()=>remind('')
@@ -166,10 +166,15 @@ if(params.has('design')){setTimeout(()=>choose('draw'));const b=document.createE
 // ---- the loop ----
 let seen=now()+RISE-2500,clock=''
 const flakes=city.snow?snow():null;if(flakes)world.scene.add(flakes.o)
+/** The name someone typed, or the one their friend wrote on their card. */
+const myself=()=>cleanText(nameBox.value,18)||card?.to||''
+const greet=()=>{const n=myself(),e=document.createElement('i');e.textContent=n;return city.hello+(n?', '+e.innerHTML:'')}
 function frame(){requestAnimationFrame(frame);skew+=(net.offset-skew)*(Math.abs(net.offset-skew)>1500?1:.02)
-  const t=now(),to=t+RISE+80;seen=Math.max(seen,t-1500);if(to>seen){for(const c of cues(city.id,t0,[...net.sets.values()].filter(s=>!hidden.has(s.u)),seen,to)){world.fw.fire(c.r,sec(c.at),sec(t));if(c.n&&c.at>t)pinName(c.r,c.n,c.u!,c.at-t)}seen=to}
-  {const s=showStart(t,t0),d=s-t;sound.count(d);let h=t<t0?(d<=11e3?`<b>${Math.max(1,Math.ceil(d/1000))}</b>`:'Midnight in '+left(d).replace(/\d/g,'<b>$&</b>')):t<s+SHOW_MS&&t>=s?city.hello:'Next show in '+left(d).replace(/\d/g,'<b>$&</b>');if(h!==clock)$('#clock').innerHTML=clock=h
-    document.body.classList.toggle('quiet',t>s-11e3&&t<s+9e3);document.body.classList.toggle('soon',d>0&&d<600e3&&t<t0);music.tick((t0-t)/1000,t>s-12e3&&t<s+SHOW_MS);around(t)}
+  const t=now(),to=t+RISE+80;seen=Math.max(seen,t-1500);if(to>seen){for(const c of cues(city.id,t0,[...net.sets.values()].filter(s=>!hidden.has(s.u)),seen,to,net.me)){world.fw.fire(c.r,sec(c.at),sec(t));if(c.n&&c.at>t)pinName(c.r,c.n,c.u!,c.at-t)}
+    // then, on this screen only, the sky says your name
+    const p=showStart(to,t0)+5600,n=myself();if(n&&p>seen&&p<=to)world.fw.fire({k:'word',w:n,a:6,b:2,x:0,h:64,z:80,s:1},sec(p),sec(t));seen=to}
+  {const s=showStart(t,t0),d=s-t;sound.count(d);let h=t<t0?(d<=11e3?`<b>${Math.max(1,Math.ceil(d/1000))}</b>`:'Midnight in '+left(d).replace(/\d/g,'<b>$&</b>')):t<s+SHOW_MS&&t>=s?greet():'Next show in '+left(d).replace(/\d/g,'<b>$&</b>');if(h!==clock)$('#clock').innerHTML=clock=h
+    document.body.classList.toggle('quiet',t>s-11e3&&t<s+9e3);document.body.classList.toggle('soon',d>0&&d<600e3&&t<t0);music.tick((t0-t)/1000,-d/1000);around(t)}
   flakes?.tick(sec(t));world.render(sec(t))}
 choose('peony');swatch();document.fonts.load('40px Federo').then(()=>paint())
 world.load(city).then(()=>{requestAnimationFrame(frame);if(card)gift(card)}).catch(e=>{console.error(e);note('The city didn\'t load. Check your connection and refresh.')})

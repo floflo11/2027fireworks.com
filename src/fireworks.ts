@@ -91,9 +91,10 @@ export class Fireworks{
     this.room=Math.max(-this.cap*.25,this.room-n-5);return n/want}
   /** at = seconds on the sky clock when the shell opens. Returns false if the sky was too full to show it. */
   fire(r:Recipe,at:number,now:number,first=true){
-    const g=rand(r.s+1),p=Fireworks.place(r),A=new THREE.Color(COLORS[r.a].hex),B=new THREE.Color(COLORS[r.b].hex),R=.65+r.z*.0105,big=this.cap>9000?1:.5,want={peony:440,willow:210,palm:80,ring:220,crackle:320,heart:300,draw:300,word:Math.min(1100,190*[...(r.w??'')].length+60)}[r.k]*big,part=this.share(want,first||r.k==='word'&&this.room>want,now)
+    const bang=r.k==='peony'&&r.z<=12 // a small, quick, loud one: cheap enough to fire twenty a second
+    const g=rand(r.s+1),p=Fireworks.place(r),A=new THREE.Color(COLORS[r.a].hex),B=new THREE.Color(COLORS[r.b].hex),R=.65+r.z*.0105,big=this.cap>9000?1:.5,want={peony:440,willow:210,palm:80,ring:220,crackle:320,heart:300,draw:300,word:Math.min(1100,190*[...(r.w??'')].length+60)}[r.k]*(bang?.24:1)*big,part=this.share(want,first||r.k==='word'&&this.room>want,now)
     if(!part)return false
-    const tick=r.k==='word'&&r.s===1&&r.w!=='2027',q=big*part,V=g(),V2=g(),S=R*(1.12+g()*.28)
+    const tick=r.k==='word'&&r.s===1&&/^\d{1,2}$/.test(r.w!),q=big*part,V=g(),V2=g(),S=R*(1.12+g()*.28)
     const rise=RISE/1000,gold=new THREE.Color('#ffa742'),amber=new THREE.Color('#ff7a1c'),white=new THREE.Color('#fff3dc'),from=new THREE.Vector3(p.x*.82,.03,p.z+.5)
     if(at-now>.05){const k=1.5,e=(1-Math.exp(-k*rise))/k,tint=gold.clone().lerp(A,.35);for(let i=0;i<5;i++){const j=()=>(g()-.5)*(i?.09:0)
       this.put(from,at-rise+i*.015,(p.x-from.x)/e+j(),(p.y-from.y)/e*(1-i*.025),(p.z-from.z)/e+j(),k,i?gold:white,rise+.04,i?amber:tint,i?.009:.026,0,i?.9:.6,1.9,g())}}
@@ -102,6 +103,7 @@ export class Fireworks{
     const ball=(n:number,rad:number,k:number,life:number,c:THREE.Color,c2:THREE.Color,w:number,gr:number,tail:number,fl:number,sp=.06,o=p,t=at)=>{const N=Math.max(1,Math.round(n*q)),a0=g()*6.2832;for(let i=0;i<N;i++){const y=1-(i+.5+(g()-.5)*.8)/N*2,a=a0+i*2.39996+(g()-.5)*.25,s=Math.sqrt(Math.max(0,1-y*y)),m=rad*k*(1-sp+g()*sp*2);this.put(o,t,s*Math.cos(a)*m,y*m,s*Math.sin(a)*m,k,c,life*(.82+g()*.3),c2,w,gr,tail,fl,g())}}
     const spot=(v:number[],k:number,gr:number,t:number)=>{const e=1-Math.exp(-k*t);return new THREE.Vector3(p.x+v[0]*e/k,p.y+v[1]*e/k-gr*(t/k-e/(k*k)),p.z+v[2]*e/k)}
     const flat=(pts:number[][],scale:number,life:number,n=2,w=.017)=>{const k=3.4,jit=n>1?.02:.004;for(const [x,y] of pts)for(let c=0;c<n;c++){const j=()=>(g()-.5)*jit;this.put(p,at,(x*scale+j())*k,(y*scale+j())*k,j()*k*2,k,A,life*(.85+g()*.3),B,c?w*.75:w,.035,n>1?.22:.05,n>1?3.6:3.25,g())}}
+    if(bang){ball(90,.7+r.z*.045+g()*.4,4,.9,white,A,.027,.2,.3,.6,.12);this.pending.push({pos:p,color:A,size:.8,at,kind:'bang'});return true}
     if(r.k==='peony'){
       if(V<.34){ball(250,S,2.1,3.1,A,B,.021,.2,.4,.55);ball(110,S*.62,2.1,2.8,B,A,.018,.18,.3,.4);ball(80,S*.26,2.3,2.3,white,gold,.017,.14,.16,2.7)} // pistil that sparkles
       else if(V<.6){ball(300,S*1.04,1.9,3.5,A,B,.017,.26,.95,1.55);ball(140,S*.42,2.1,2.7,B,white,.019,.18,.25,.5)} // chrysanthemum: every star draws a line
@@ -130,7 +132,7 @@ export class Fireworks{
     let n=this.ends.length;while(n&&this.ends[n-1]<now)n--;(this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount=Math.min(this.cap,n*CHUNK) // no work for sparks that are out
     this.mat.uniforms.uT.value=this.hazeMat.uniforms.uT.value=now
     if(this.hi>=0){this.buf.clearUpdateRanges();this.buf.addUpdateRange(this.lo*STRIDE,(this.hi-this.lo+1)*STRIDE);this.buf.needsUpdate=true;this.lo=1e9;this.hi=-1}
-    this.pending=this.pending.filter(b=>b.at>now||(now-b.at<.5&&(this.heat+=b.kind==='willow'?1.3:b.kind==='peony'?1:.5,this.onBurst(b)),false))}}
+    this.pending=this.pending.filter(b=>b.at>now||(now-b.at<.5&&(this.heat+=b.kind==='willow'?1.3:b.kind==='bang'?.1:b.kind==='peony'?1:.5,this.onBurst(b)),false))}}
 /** Taps and tiny marks, like the eyes on a face, are too short to win any stars by length, so each gets its own. */
 export const dots=(st:number[][])=>st.flatMap(s=>{const x=s[s.length-2],y=s[s.length-1];return Math.hypot(x-s[0],y-s[1])<9&&s.length<9?[[s[0]/100,s[1]/100],[x/100+.012,y/100+.012],[s[0]/100-.012,s[1]/100+.012]]:[]})
 export function resample(st:number[][],n:number){const segs:number[][]=[];let L=0

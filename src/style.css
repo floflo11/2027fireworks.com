@@ -70,3 +70,6 @@ body.soon #clock{font-size:clamp(30px,4.6vw,56px)}
 #gift{text-align:center;width:min(420px,calc(100vw - 32px));padding:34px 26px 22px}#gift h2{font-size:38px;overflow-wrap:anywhere}#words{font-size:21px;color:var(--cream)!important;overflow-wrap:anywhere}#who{font-size:18px}#words:empty{display:none}
 #reply{display:block;pointer-events:auto;justify-self:start;grid-column:1/-1;margin-top:10px;height:44px;padding:0 15px;border-radius:9px;background:var(--brass);color:#1c1204;font-weight:700}body.quiet #reply{display:none}
 @media(max-width:600px){#mail{padding:18px}#share{display:none}nav{gap:9px!important;left:13px!important;font-size:13.5px!important}nav button,nav a{font-size:13.5px!important}#mail .row button{padding:0 11px}}
+#beats button{position:relative}#beats small{position:absolute;right:5px;bottom:2px;font-size:12px;color:var(--dim)}
+@media(max-width:600px){#clock{grid-column:1/-1!important;white-space:nowrap}}
+@media(max-width:600px){body.soon #by{display:none}}

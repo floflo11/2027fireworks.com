@@ -17,7 +17,12 @@ test('guess prefers the visitor\'s own zone, then the same part of the world',()
 test('cities are in midnight order',()=>{for(let i=1;i<CITIES.length;i++)expect(midnight(CITIES[i])).toBeGreaterThanOrEqual(midnight(CITIES[i-1]))})
 test('every client gets the same cues however it slices time',()=>{const t0=midnight(CITIES[0]),sets=[{u:'b',n:'B',shots:[{d:100,r:ok as any}]},{u:'a',n:'A',shots:[{d:0,r:ok as any}]}]
   const one=cues('sydney',t0,sets,t0-30e3,t0+60e3);const many=[];for(let t=t0-30e3;t<t0+60e3;t+=16)many.push(...cues('sydney',t0,[...sets].reverse(),t,Math.min(t+16,t0+60e3)))
-  const k=(c:any)=>c.at+c.r.k+c.r.s+c.r.x;expect(many.map(k).sort()).toEqual(one.map(k).sort());expect(one.filter(c=>c.r.w==='2027').length).toBe(1);expect(one.filter(c=>c.n).length).toBe(2)})
+  const k=(c:any)=>c.at+c.r.k+c.r.s+c.r.x;expect(many.map(k).sort()).toEqual(one.map(k).sort());expect(one.filter(c=>c.r.w==='2027').length).toBe(1);for(const u of ['a','b']){const at=one.filter(c=>c.u===u).map(c=>c.at-t0);expect(at.some(t=>t<-10e3)).toBe(true);expect(at.some(t=>t>=-8e3&&t<-7e3)).toBe(true);expect(at.some(t=>t>0)).toBe(true)}
+  // it only ever gets busier on the way to midnight, and ends in a barrage
+  const per=[8,6,4,2,0].map(n=>one.filter(c=>c.at>=t0-(n+2)*1000&&c.at<t0-n*1000).length);expect([...per].sort((a,b)=>a-b)).toEqual(per);expect(per[4]).toBeGreaterThan(18)
+  expect(one.filter(c=>c.at===t0&&c.r.k!=='word').length).toBe(6)})
+test('your own set always makes the countdown, however big the crowd',()=>{const t0=midnight(CITIES[0]),sets=Array.from({length:120},(_,i)=>({u:'u'+String(i).padStart(3,'0'),n:'N',shots:Array.from({length:8},(_,d)=>({d:d*1000,r:ok as any}))}))
+  const mine=cues('sydney',t0,sets,t0-8001,t0,'u099').filter(c=>c.u==='u099');expect(mine.length).toBe(8);expect(cues('sydney',t0,sets,t0-8001,t0).filter(c=>c.n).length).toBeLessThan(32)})
 test('show replays every ten minutes after midnight',()=>{const t0=1e12;expect(showStart(t0-5,t0)).toBe(t0);expect(showStart(t0+SHOW_MS+1,t0)).toBe(t0+600e3);expect(inShow(t0+400e3,t0)).toBe(false);expect(inShow(t0+595e3,t0)).toBe(true)})
 test('word filter',()=>{
   for(const w of ['fuck','F.U.C.K','sh1t','fuuuck','f u c k you','you b!tch','fuсk','n1gger','傻逼','kill yourself','f*ck'.replace('*','u'),'sh.it','B I T C H'])expect(rude(w),w).toBe(true)
